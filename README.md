@@ -1,5 +1,7 @@
 # GameTrack
 
+[![CI](https://github.com/gametrack-labs/gametrack-showcase/actions/workflows/ci.yml/badge.svg)](https://github.com/gametrack-labs/gametrack-showcase/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](./LICENSE)
 [![Live Site](https://img.shields.io/badge/site-gametrack--labs.github.io-111111?style=flat-square)](https://gametrack-labs.github.io/gametrack-showcase/)
 [![Platform](https://img.shields.io/badge/platform-iOS%2016.4%2B%20%7C%20iPadOS%20%7C%20Mac%20Catalyst-1F4FD8?style=flat-square)](#architecture)
 [![Verification](https://img.shields.io/badge/tests-80%20unit%20%7C%208%20UI%20%7C%2014%20lint%20rules-E2231A?style=flat-square)](#verification-harness)
@@ -7,7 +9,31 @@
 
 Cross-platform Apple productivity and study system (`iOS 16.4+`, `iPadOS`, `Mac Catalyst`, Widget extensions) paired with a deterministic agent CLI (`gt-cli`), an end-to-end encrypted multi-device sync protocol, and a headless verification harness designed for long-horizon engineering.
 
-> **Source Availability:** Core application source code is maintained in a private repository. This repository publishes the system architecture, invariant catalog, agent safety contracts, and reproducible verification overview.
+> **Source Availability:** Core application source code is maintained in a private repository. This repository publishes the open-source, zero-dependency **`swift-compat-lint`** static invariant linter (MIT), along with the system architecture, invariant catalog, and agent safety contracts.
+
+---
+
+## Quickstart: `swift-compat-lint` (MIT, Zero Dependencies)
+
+Extracted from GameTrack's internal verification harness, `swift-compat-lint` enforces three deterministic rules on any Swift codebase targeting `iOS 16.4+` / `Mac Catalyst`:
+
+| Rule | Category | What It Checks |
+| :---: | --- | --- |
+| `SC001` | `ios-compat` | Flags unguarded iOS 17+/18+ SwiftUI/Swift APIs missing an `#available` guard |
+| `SC002` | `strict-weak-order` | Flags epsilon-band comparators (`if abs(a - b) > ...`) inside `sort`/`sorted` closures |
+| `SC003` | `no-secrets-or-home-paths` | Flags hardcoded developer home paths and common secret token prefixes (without leaking values) |
+
+```bash
+# Install locally in editable mode with pytest
+pip install -e ".[dev]"
+
+# Run unit & CLI contract tests
+pytest -v
+
+# Scan any Swift file or directory (exit 0 = clean, 2 = violations, 1 = runtime error)
+swift-compat-lint path/to/Sources --json
+swift-compat-lint path/to/Sources --rules SC001,SC002
+```
 
 ---
 
