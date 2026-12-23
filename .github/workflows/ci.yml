@@ -6,12 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.10", "3.12", "3.14"]
 
     steps:
       - name: Checkout
@@ -22,16 +25,30 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install package with dev dependencies
+      - name: Build and install the package
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install ".[dev]"
 
       - name: Run pytest
         run: pytest -v
 
-      - name: Run CLI smoke check on clean fixture
+      - name: Check the installed command on clean and failing code
         run: |
-          mkdir -p /tmp/swift_fixture
-          printf 'import SwiftUI\nstruct Hello: View { var body: some View { Text("ok") } }\n' > /tmp/swift_fixture/Hello.swift
-          swift-compat-lint /tmp/swift_fixture --json
+          mkdir -p /tmp/clean /tmp/failing
+          printf 'import SwiftUI\nstruct Hello: View { var body: some View { Text("ok") } }\n' > /tmp/clean/Hello.swift
+          printf 'import SwiftUI\n@Observable final class Model {}\n' > /tmp/failing/Model.swift
+          swift-compat-lint /tmp/clean --json
+          code=0; swift-compat-lint /tmp/failing || code=$?
+          test "$code" -eq 2
+
+  api-versions:
+    # Asks the real Swift compiler whether every version in the SC001 table is right.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[dev]"
+      - run: pytest -v tests/test_api_table.py

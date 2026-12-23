@@ -1,21 +1,38 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "swift-compat-lint"
-version = "0.1.0"
-description = "Zero-dependency static invariant linter for iOS 16.4+ / Mac Catalyst Swift codebases."
+dynamic = ["version"]
+description = "Checks Swift code for APIs newer than your iOS target, unsafe sort orders, and leaked secrets. No Xcode needed."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "gametrack-labs" }]
+keywords = ["swift", "swiftui", "ios", "linter", "static-analysis"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 
+[project.urls]
+Homepage = "https://gametrack-labs.github.io/gametrack-showcase/"
+Source = "https://github.com/gametrack-labs/gametrack-showcase"
+Issues = "https://github.com/gametrack-labs/gametrack-showcase/issues"
+
 [project.scripts]
 swift-compat-lint = "swift_compat_lint.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "swift_compat_lint.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["swift_compat_lint*"]

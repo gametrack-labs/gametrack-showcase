@@ -76,12 +76,13 @@ def test_sc003_flags_home_path_and_synthetic_secret_without_leaking_value() -> N
     src = f"""
     let cfg = "/Users/exampledev/config.json"
     let token = "{fake_key}"
-    // "/Users/commented/ignored.txt"
+    // Comments are published too: "/Users/commented/notes.txt"
     """
     findings = scan_source(src, "Config.swift")
-    assert [f.rule for f in findings] == ["SC003", "SC003"]
+    assert [(f.rule, f.line) for f in findings] == [("SC003", 2), ("SC003", 3), ("SC003", 4)]
     for finding in findings:
         assert fake_key not in finding.message
+        assert "exampledev" not in finding.message
 
 
 def test_cli_json_pass_and_violations_exit_codes(

@@ -1,297 +1,453 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GameTrack: the whole study day, in one app</title>
-<meta name="description" content="A native study system for iPhone, iPad and Mac: planning, PDF reading, mistake review, spaced repetition, an AI companion and a command line for agents.">
-<meta property="og:title" content="GameTrack"><meta property="og:description" content="The whole study day, in one app. Native on iPhone, iPad and Mac.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GameTrack: from the morning plan to the last review</title>
+<meta name="description" content="A native study app for iPhone, iPad and Mac. Try planning, PDF ink, spaced repetition and more right on this page.">
+<meta property="og:title" content="GameTrack"><meta property="og:description" content="Planning, reading, practice, review and time off in one native app. Try the features on the page.">
+<meta property="og:image" content="https://gametrack-labs.github.io/gametrack-showcase/assets/day.webp"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icon.png">
 <script>document.documentElement.classList.add('js')</script>
 <style>
-:root{--ink:#1d1d1f;--sec:#6e6e73;--gray:#f5f5f7;--blue:#0071e3;--e:cubic-bezier(.28,.11,.32,1)}
+:root{--ink:#1d1d1f;--sec:#6e6e73;--gray:#f5f5f7;--line:#d2d2d7;--fill:#e8e8ed;--blue:#0071e3;--e:cubic-bezier(.28,.11,.32,1);--spring:cubic-bezier(.3,1.4,.5,1);--pad:max(20px,env(safe-area-inset-left));--disp:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif}
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:60px}
-body{font:400 19px/1.47 "SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:-.012em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
-:lang(zh) body,html[lang^=zh] body{letter-spacing:0;line-height:1.6}
-h1,h2,h3,.big{font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;font-weight:600;text-wrap:balance}
-h1{font-size:clamp(56px,9vw,128px);line-height:1;letter-spacing:-.035em}
-h2{font-size:clamp(40px,5.6vw,80px);line-height:1.06;letter-spacing:-.022em}
-html[lang^=zh] h2{line-height:1.18;letter-spacing:-.01em;font-size:clamp(36px,5vw,70px)}
-a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:54px;overflow-x:clip}
+body{font:400 18px/1.5 "SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+html[lang^=zh] body{letter-spacing:0;line-height:1.65}
+h1,h2,h3{font-family:var(--disp);font-weight:600;text-wrap:balance}
+h1{font-size:clamp(42px,6.6vw,92px);line-height:1.04;letter-spacing:-.03em}
+h2{font-size:clamp(34px,4.9vw,66px);line-height:1.08;letter-spacing:-.022em}
+html[lang^=zh] :is(h1,h2){letter-spacing:-.005em;line-height:1.2}html[lang^=zh] h1{font-size:clamp(38px,5.7vw,80px)}html[lang^=zh] h2{font-size:clamp(32px,4.4vw,58px)}
+html[lang^=zh] :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
+h3{font-size:22px;line-height:1.3;letter-spacing:-.012em}
+a{color:#06c;text-decoration:none}a:hover{text-decoration:underline}
 img{display:block;width:100%;height:auto}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
-.in{max-width:1180px;margin:auto;padding-inline:24px}
-.sub{font-size:clamp(20px,2vw,27px);line-height:1.4;color:var(--sec);max-width:32em;margin:22px auto 0;text-wrap:balance}
-html[lang^=zh] :is(h2,h3){word-break:keep-all;overflow-wrap:anywhere}.t p,.say p,.step p,html[lang^=zh] :is(.tile p,.four p,dd,.nums span){text-wrap:balance}.say p span{white-space:pre-wrap;display:inline}html[lang^=zh] .say p span{white-space:nowrap}
-.c{text-align:center}
-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
-nav .in{height:54px;display:flex;align-items:center;gap:30px;font-size:14px}
-nav,nav a,.lang{transition:background .35s,color .35s}nav.d{background:rgba(0,0,0,.72);color:#f5f5f7}nav.d a{color:#f5f5f7}nav.d .lang{background:#2c2c2e}nav.d .lang button[aria-pressed=true]{background:#636366}
-nav b{font-size:19px;font-weight:600;letter-spacing:-.02em;margin-right:auto}
-nav a{color:var(--ink);opacity:.82;padding:12px 0}
-.lang{display:flex;background:#e8e8ed;border-radius:99px;padding:2px}
-.lang button{all:unset;cursor:pointer;font-size:13px;font-weight:500;min-width:44px;height:30px;text-align:center;border-radius:99px;transition:background .3s}
-.lang button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.lang button:focus-visible{outline:3px solid var(--blue)}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.in{max-width:1160px;margin:auto;padding-inline:var(--pad)}
+.lead{font-size:clamp(19px,1.9vw,25px);line-height:1.45;color:var(--sec);max-width:31em;text-wrap:balance}
+.fine{font-size:14px;line-height:1.55;color:var(--sec);text-wrap:pretty}
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--e),transform .8s var(--e)}.js .rv.on{opacity:1;transform:none}
 
-.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--e),transform .9s var(--e);transition-delay:var(--d,0ms)}
-.js .rv.on{opacity:1;transform:none}
+/* top bar: on phones the first row scrolls away and the chapters stay */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.top .in{height:54px;display:flex;align-items:center;gap:28px}
+.logo,.logo:hover{font:600 19px/1 var(--disp);letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto;padding:12px 0}
+.ch{display:flex;gap:2px}.ch a{color:var(--ink);opacity:.72;font-size:14px;line-height:34px;padding:0 11px;border-radius:99px;white-space:nowrap;transition:background .3s,opacity .3s}.ch a:hover{text-decoration:none;opacity:1}.ch a.on{background:var(--fill);opacity:1}
+.lang,.seg{display:flex;background:var(--fill);border-radius:99px;padding:3px;width:max-content;max-width:100%}
+.lang button{font-size:13px;font-weight:500;min-width:46px;height:30px;border-radius:99px}
+.seg button{height:44px;padding:0 clamp(13px,2vw,24px);border-radius:99px;font-size:16px;font-weight:500;white-space:nowrap;transition:background .3s}
+:is(.lang,.seg) button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+
+.top{transition:background .35s,color .35s}.top.d{background:rgba(0,0,0,.76);color:#f5f5f7}.top.d :is(.logo,.ch a){color:#f5f5f7}.top.d .ch a.on{background:#3a3a3c}.top.d .lang{background:#2c2c2e}.top.d .lang button[aria-pressed=true]{background:#636366}
 
 /* devices */
-.ipad,.phone{container-type:inline-size;position:relative}
-.ipad>div{position:relative;background:#0a0a0b;padding:1.5cqw;border-radius:3.1cqw;box-shadow:0 0 0 .1cqw #3a3a3d,0 0 0 .32cqw #a5a5aa,0 0 0 .4cqw #606065}
-.ipad img{border-radius:1.7cqw}
-.phone>div{position:relative;background:#000;padding:2.6cqw;border-radius:16.6cqw;box-shadow:0 0 0 .5cqw #2c2c2e,0 0 0 1.5cqw #a3a3a8,0 0 0 1.9cqw #5e5e63}
-.phone img{border-radius:14.2cqw}
-.phone i{position:absolute;z-index:2;top:5.9cqw;left:50%;width:29.4cqw;height:8.7cqw;border-radius:99px;background:#000;transform:translateX(-50%)}
+.ipad{container-type:inline-size}.ipad>div{background:#0a0a0b;padding:1.5cqw;border-radius:3.1cqw;box-shadow:0 0 0 .1cqw #3a3a3d,0 0 0 .32cqw #a5a5aa,0 0 0 .4cqw #606065}.ipad img{border-radius:1.7cqw}
+.phone{display:block;container-type:inline-size;width:100%}.bez{display:block;position:relative;background:#000;padding:2.6cqw;border-radius:16.6cqw;box-shadow:0 0 0 .5cqw #2c2c2e,0 0 0 1.5cqw #a3a3a8,0 0 0 1.9cqw #5e5e63}.bez img{border-radius:14.2cqw}.bez i{position:absolute;z-index:2;top:5.9cqw;left:50%;width:29.4cqw;height:8.7cqw;border-radius:99px;background:#000;transform:translateX(-50%)}
+button.phone .bez,.shot{transition:transform .5s var(--e)}@media(hover:hover){button.phone:hover .bez,.shot:hover{transform:scale(1.015)}}button.phone:active .bez,.shot:active{transform:scale(.985)}
 
-.hero{padding-top:clamp(64px,10vh,120px);overflow:clip}
-.hero h1{background:linear-gradient(180deg,#1d1d1f 35%,#6f7076);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em}
-.hero .sub{margin-top:8px;color:var(--ink);font-weight:500;font-size:clamp(23px,2.7vw,36px);letter-spacing:-.015em}
-.hero small{display:block;color:var(--sec);font-size:17px;margin-top:14px}
-.duo{position:relative;width:min(1180px,92vw);margin:clamp(44px,6vh,76px) auto 0;padding-bottom:clamp(60px,8vw,130px);transform-origin:50% 0}
-.duo .ipad{width:88%;margin-left:12%}
-.duo .phone{position:absolute;left:0;bottom:clamp(24px,3vw,50px);width:22%}
-.tiny{font-size:14px;color:var(--sec)}
+/* hero */
+.hero{padding-top:clamp(52px,9vh,104px);overflow:clip;text-align:center}.hero .lead{margin:22px auto 0}.hero .ico{width:72px;height:72px;margin:0 auto 24px;border-radius:17px}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;margin-top:30px}
+.btn{background:var(--blue);color:#fff;border-radius:99px;padding:12px 26px;font-weight:500;transition:transform .3s var(--e),background .3s}.btn:hover{background:#0077ed;text-decoration:none}.btn:active{transform:scale(.96)}.btns a:not(.btn){padding:10px 4px}
+.duo{position:relative;width:min(1120px,92vw);margin:clamp(40px,6vh,68px) auto 0;padding-bottom:clamp(60px,8vw,120px);transform-origin:50% 0}
+.duo .ipad{width:88%;margin-left:12%}.duo .phone{position:absolute;left:0;bottom:clamp(24px,3vw,50px);width:22%}
 
-.say{background:#fff;padding:clamp(110px,20vh,230px) 0}
-.say p{font:600 clamp(32px,4.9vw,68px)/1.17 "SF Pro Display",-apple-system,"PingFang SC",sans-serif;letter-spacing:-.022em;max-width:1000px;margin:auto}
-html[lang^=zh] .say p{line-height:1.4;letter-spacing:0;font-size:clamp(29px,4.2vw,58px)}
-.say p span{transition:opacity .35s linear}.js .say p span{opacity:.16}.js .say p span.on{opacity:1}
+/* chapters */
+.chap{padding:clamp(76px,10.5vw,150px) 0}.g{background:var(--gray)}.dk{background:#000;color:#f5f5f7}.dk :is(.hd p,.tri p,.fine,.more dd){color:#a1a1a6}
+.hd{max-width:780px}.hd p{font-size:clamp(18px,1.75vw,23px);line-height:1.5;color:var(--sec);margin-top:16px;max-width:31em;text-wrap:balance}html[lang^=zh] .hd p{line-height:1.65}
+.second{margin-top:clamp(80px,10vw,140px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:clamp(36px,6vw,84px);align-items:center;margin-top:clamp(34px,4.4vw,60px)}.flip{grid-template-columns:320px minmax(0,1fr)}.flip .card{order:2}.even{grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.card{background:#fff;border-radius:28px;padding:clamp(20px,2.6vw,34px);min-width:0}.line{box-shadow:0 0 0 1px rgba(0,0,0,.09),0 18px 60px rgba(0,0,0,.05)}.wide{margin-top:clamp(34px,4.4vw,60px)}
+.shot{display:block;width:100%;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.cap{font-size:15px;line-height:1.5;color:var(--sec);margin-top:16px}
+.msg{min-height:26px;font-size:16px;line-height:1.5;color:var(--sec)}.msg b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.pill,.chips button{min-height:44px;padding:9px 18px;border-radius:99px;background:var(--gray);font-size:16px;line-height:1.35;font-weight:500;transition:background .25s,transform .25s var(--e),color .25s}.g .pill,.g .chips button{background:var(--gray)}@media(hover:hover){.pill:hover,.chips button:hover{background:var(--fill)}}.pill:active,.chips button:active{transform:scale(.95)}.pill.pri{background:var(--blue);color:#fff}@media(hover:hover){.pill.pri:hover{background:#0077ed}}.pill:disabled{opacity:.4;cursor:default}
 
-/* pinned phone */
-.story{background:#000;color:#f5f5f7;position:relative}
-.story .in{display:grid;grid-template-columns:1fr minmax(260px,350px);gap:clamp(40px,9vw,130px)}
-.hold{position:sticky;top:0;height:100vh;display:grid;align-items:center}
-.hold .phone{width:min(100%,39vh);margin:auto}
-.hold .phone img{transition:opacity .7s var(--e)}
-.hold .phone img+img{position:absolute;inset:2.6cqw auto auto 2.6cqw;width:calc(100% - 5.2cqw);opacity:0}
-.hold .phone img.on{opacity:1!important}
-.step{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-.step p{font-size:clamp(19px,1.75vw,24px);line-height:1.45;color:#a1a1a6;max-width:25em;margin-top:22px}
-.step h2,.step p{transition:opacity .6s var(--e)}.js .step:not(.on) h2,.js .step:not(.on) p{opacity:.22}
+/* plan */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chips button{font-size:15px}
+.say{display:flex;align-items:center;background:var(--gray);border-radius:99px;padding:5px 5px 5px 22px;transition:box-shadow .25s}.say:focus-within{box-shadow:0 0 0 3px rgba(0,113,227,.35)}
+.say input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:17px;height:44px}.go{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;transition:transform .25s var(--e)}.go:active{transform:scale(.9)}
+#pmsg{margin:14px 4px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:44px}
+.tl{position:relative;height:calc(5*var(--h));--h:70px;user-select:none;-webkit-user-select:none}.tl .hr{position:absolute;inset-inline:0;border-top:1px solid #e8e8ed}.tl .hr span{position:absolute;top:-10px;left:0;font-size:12px;line-height:20px;color:var(--sec);background:#fff;padding-right:8px;font-variant-numeric:tabular-nums}
+.ev{position:absolute;left:52px;right:0;border-radius:11px;background:#e9e9ee;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;line-height:1.2;font-weight:500;overflow:hidden;cursor:grab;touch-action:none;transition:top .45s var(--e),box-shadow .25s,background .3s,opacity .3s;text-align:left}
+.ev small{font-size:13px;font-weight:400;color:var(--sec);white-space:nowrap;font-variant-numeric:tabular-nums}.ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev.new{background:var(--blue);color:#fff}.ev.new small{color:rgba(255,255,255,.82)}.ev.pop{animation:pop .5s var(--spring)}@keyframes pop{0%{transform:translateY(-46px) scale(.94);opacity:0}}
+.ev.ghost{background:rgba(0,113,227,.09);color:#06c;box-shadow:inset 0 0 0 1.5px var(--blue);cursor:default;touch-action:auto}.ev.ghost small{color:#06c}.ev.drag{transition:none;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.22);cursor:grabbing}.ev.bad{opacity:.55}
 
-/* zoom-out iPad */
-.zoom{height:240vh;background:#000;color:#f5f5f7;position:relative}
-.zoom .hold{overflow:clip;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:4vh;padding-top:54px}
-.zoom .ipad{width:min(88vw,88vh);transform-origin:20% 16%;will-change:transform}
-.zoom h2{font-size:clamp(34px,4.6vw,66px)}.zoom .t{will-change:opacity;position:relative;z-index:2}
-.zoom .t p{color:#a1a1a6;margin:14px auto 0;font-size:clamp(18px,1.6vw,22px);max-width:34em}
+/* read */
+.tools{display:flex;gap:4px;background:var(--gray);border-radius:18px;padding:4px}.tools button{flex:1 1 0;min-width:0;height:54px;border-radius:14px;font-size:13px;line-height:1.2;font-weight:500;display:grid;place-items:center;align-content:center;gap:3px;transition:background .25s;white-space:nowrap}.tools button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.14);color:#06c}.tools button:disabled{opacity:.35;cursor:default}.tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rmsg{margin:14px 4px 10px}
+.page{position:relative;padding:6px 4px 10px;font-size:17px;line-height:1.75;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.page.pen{touch-action:none;cursor:crosshair}
+.page h3{color:#1f6b63;font-size:23px;padding:4px 0 8px}.blk{position:relative;display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--e)}.blk>div{overflow:hidden;min-height:0}.blk p{padding:7px 0;width:100%;text-align:left}.fold .blk:not(.bl):not(.t){cursor:pointer}@media(hover:hover){.fold .blk:not(.bl):not(.t):not(.shut):hover p{color:#6e6e73}}
+.blk .bar{position:absolute;inset:0;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sec);opacity:0;pointer-events:none;transition:opacity .3s}.blk .bar::after{content:"";flex:1;border-top:1px dashed #b9b9bf}.blk.shut{grid-template-rows:0fr;min-height:34px;cursor:pointer}.blk.shut>div{visibility:hidden}.blk.shut .bar{opacity:1;pointer-events:auto}.blk.shut .ink{display:none}
+.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}.ink .hl{fill:none;stroke:#ffd60a;stroke-opacity:.45;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:multiply}.ink .pn{fill:#0a5fd0}
+.bl{height:124px;border-block:1px dashed #b9b9bf;margin:6px 0;background:#fcfcfd;animation:open .5s var(--e)}@keyframes open{0%{height:0;margin:0}}
+.gap{display:none;width:100%;height:44px;align-items:center;gap:10px;color:#06c;font-size:14px;font-weight:500}.gap::before,.gap::after{content:"";flex:1;border-top:1.5px dashed rgba(0,113,227,.45)}.space .gap{display:flex}
+.tall{width:min(100%,300px);margin:auto}
 
-/* bento */
-.bento{background:var(--gray);padding:clamp(100px,14vw,180px) 0}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;margin-top:clamp(50px,6vw,80px)}
-.tile{background:#fff;border-radius:30px;padding:36px;overflow:clip;position:relative;min-height:440px;display:flex;flex-direction:column}
-.tile h3{font-size:clamp(26px,2.5vw,34px);line-height:1.14;letter-spacing:-.018em}
-html[lang^=zh] .tile h3{letter-spacing:0;line-height:1.28}
-.tile p{color:var(--sec);margin-top:10px;max-width:27em}
-.w12{grid-column:1/-1;min-height:0!important;display:grid;grid-template-columns:1fr auto;column-gap:30px;align-items:center}.w12 .keys{grid-area:1/2/3/3}.w12 h3{align-self:end}.w12 p{align-self:start}.w7{grid-column:span 7}.w5{grid-column:span 5}.w4{grid-column:span 4}.dark{background:#000;color:#f5f5f7}.dark p{color:#a1a1a6}
-.tile .v{margin-top:auto;padding-top:34px}.tile>p{margin-bottom:30px}.w12>p{margin-bottom:0}.tile .page{padding-top:34px}
-.proj{width:min(100%,430px);margin:30px auto -170px!important;padding:0!important;border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-.clock{display:flex;justify-content:center;gap:12px}
-.clock b{position:relative;font:600 clamp(84px,7.6vw,112px)/1.22 "SF Pro Display",-apple-system,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:#1c1c1e;border-radius:22px;min-width:1.5em;text-align:center;color:#f5f5f7;padding-right:.05em}
-.clock b::after{content:"";position:absolute;inset:50% 0 auto;height:2px;background:#000}
-.clock b.f{animation:flip .55s var(--e)}@keyframes flip{0%{transform:perspective(600px) rotateX(-38deg);opacity:.5}}
-.page{width:min(100%,460px);margin:0 auto -36px;background:#fff;border-radius:12px 12px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.09),0 -8px 40px rgba(0,0,0,.05);padding:34px 38px 30px}
-.page u{display:block;height:9px;border-radius:9px;background:#dcdce0;margin:12px 0}
-.fold{display:grid;grid-template-rows:1fr;animation:fold 7s var(--e) infinite}.fold>div{overflow:hidden;min-height:0}
-.blank{height:0;border-block:1px dashed #b9b9bf;animation:blank 7s var(--e) infinite;display:grid;place-items:center;overflow:hidden}
-.blank svg{width:62%}.blank path{stroke-dasharray:420;stroke-dashoffset:420;animation:pen 7s var(--e) infinite}
-@keyframes fold{0%,12%{grid-template-rows:1fr}28%,88%{grid-template-rows:0fr}100%{grid-template-rows:1fr}}
-@keyframes blank{0%,28%{height:0}42%,86%{height:92px}98%,100%{height:0}}
-@keyframes pen{0%,42%{stroke-dashoffset:420}62%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:420}}
-.curve path{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s .3s var(--e)}
-.on .curve path{stroke-dashoffset:0}.curve circle{fill:var(--blue)}
-.num{font:600 clamp(110px,13vw,176px)/.95 "SF Pro Display",-apple-system,sans-serif;letter-spacing:-.06em}
-.keys{display:flex;gap:12px}.keys kbd{font:500 46px/1 "SF Pro Display",-apple-system,sans-serif;width:104px;height:104px;border-radius:22px;background:var(--gray);display:grid;place-items:center;box-shadow:inset 0 -3px 0 #dcdce1}
+/* practise */
+.q{font-size:19px;line-height:1.6;font-weight:500}.opts{display:grid;gap:9px;margin:20px 0 16px}.opts button{display:flex;gap:14px;align-items:center;min-height:52px;padding:0 18px;border-radius:15px;background:var(--gray);text-align:left;font-size:17px;transition:background .3s,box-shadow .3s}.opts em{font-style:normal;color:var(--sec);font-size:15px;width:1em}.opts .no{box-shadow:inset 0 0 0 2px #86868b;color:var(--sec)}.opts .yes{background:var(--blue);color:#fff}.opts .yes em{color:#fff}
+#qmsg{min-height:78px}.card{display:flex;flex-direction:column}.card>.acts:last-child{margin-top:auto;padding-top:14px}
+.note{color:var(--sec);font-size:16px;line-height:1.6;margin-top:8px;text-wrap:pretty}.stat{margin:26px 0 18px;min-height:88px}.stat b{display:block;font:600 34px/1.2 var(--disp)}.stat span{display:block;color:var(--sec);font-size:16px;margin-top:6px}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-bottom:12px}.days i{height:44px;border-radius:7px;background:var(--gray);transition:background .35s}.days .w{background:var(--ink)}.days .r{background:var(--blue)}.days i:last-child{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c7c7cc}
+.acts .dot::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:9px}
 
-.shot{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.09)}
-.tile .shot.v{padding-top:0;margin-top:auto}.tile .gap{height:34px;flex:none}
-.tile .wal{margin:auto -14px -36px}
+/* remember */
+.due{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.due span{color:var(--sec);font-size:16px}.due .pill{flex:none;white-space:nowrap}.due b{display:block;font:600 clamp(40px,5.4vw,72px)/1.1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#fchart{display:block;width:100%;height:clamp(230px,28vw,330px);margin:18px 0 20px;overflow:visible}#fchart text{font-size:13px;fill:var(--sec)}#fchart .l{fill:none;stroke:var(--blue);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}#fchart .n{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}#fchart .a{stroke:#d2d2d7}#fchart circle{fill:var(--blue);stroke:#fff;stroke-width:3}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.rates button{min-height:66px;border-radius:17px;background:var(--gray);font-weight:600;font-size:17px;line-height:1.35;transition:background .25s,transform .25s var(--e)}.rates small{display:block;font-weight:400;font-size:14px;color:var(--sec)}@media(hover:hover){.rates button:hover{background:var(--fill)}}.rates button:active{transform:scale(.95)}
 
-/* tour */
-.tour{background:#fff;padding:clamp(100px,14vw,190px) 0 clamp(90px,12vw,160px)}
-.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:clamp(34px,4vw,54px) auto clamp(28px,3vw,44px)}
-.tabs button{all:unset;cursor:pointer;height:44px;padding:0 20px;border-radius:99px;font-size:16px;font-weight:500;background:var(--gray);white-space:nowrap;transition:background .3s,color .3s}
-.tabs button:hover{background:#e8e8ed}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}.tabs button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.tour .ipad{width:min(1120px,92vw,106vh);margin:auto}
-.stack{display:grid;overflow:hidden;border-radius:1.7cqw}.stack img{grid-area:1/1;opacity:0;transform:scale(1.025);transition:opacity .55s var(--e),transform .9s var(--e)}.stack img.on{opacity:1;transform:none}
-.caps{display:grid;max-width:680px;margin:clamp(30px,3.4vw,46px) auto 0;padding-inline:24px;text-align:center}
-.caps div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .4s}.caps div.on{opacity:1;visibility:visible}
-.caps h3{font-size:clamp(23px,2.3vw,30px);line-height:1.25;letter-spacing:-.012em}.caps p{color:var(--sec);margin-top:8px;text-wrap:balance}
+/* ask */
+.rate{display:flex;align-items:baseline;gap:16px;margin:22px 0 14px}.rate b{font:600 clamp(68px,8vw,104px)/1 var(--disp);letter-spacing:-.05em;font-variant-numeric:tabular-nums}.rate span{color:var(--sec);font-size:16px}
+.cset{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.cset div{height:74px;border-radius:15px;background:var(--gray);display:grid;place-items:center;font:600 26px/1 var(--disp);color:var(--ink);transition:background .3s,color .3s,opacity .3s}.cset .off{opacity:.35;font-size:0;background:repeating-linear-gradient(-45deg,#ececf0 0 5px,#f7f7f9 5px 10px)}.cset .hit{background:var(--blue);color:#fff}.cset .miss{animation:swap .45s var(--spring)}@keyframes swap{0%{transform:translateY(-14px);opacity:.2}}
+.reads{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0 12px}.reads button{min-height:56px;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;font-size:18px;line-height:1.15;transition:transform .2s var(--e),background .2s}.reads small{display:block;font-weight:400;font-size:12px;color:var(--sec);font-family:ui-monospace,Menlo,monospace;letter-spacing:-.02em}.reads button:active{transform:scale(.94)}.reads button.now{background:var(--fill)}
+#cmsg{min-height:52px}
 
-/* iPhone rail */
-.pocket{background:#000;color:#f5f5f7;padding:clamp(100px,14vw,180px) 0 clamp(90px,11vw,150px);overflow:clip}
-.head{display:flex;justify-content:space-between;align-items:end;gap:24px}
-.arr{display:flex;gap:12px;flex:none}.arr button{all:unset;cursor:pointer;width:48px;height:48px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;transition:background .3s,opacity .3s}.arr button:hover{background:#48484a}.arr button:focus-visible{outline:3px solid var(--blue)}.arr button:disabled{opacity:.35;cursor:default}
-.rail{display:flex;gap:clamp(34px,4vw,60px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:clamp(44px,5vw,70px) max(24px,calc((100vw - 1132px)/2)) 12px;scroll-padding-inline:max(24px,calc((100vw - 1132px)/2))}.rail::-webkit-scrollbar{display:none}
-.rail article{flex:0 0 clamp(236px,21vw,280px);scroll-snap-align:start}
-.rail h3{font-size:22px;line-height:1.3;margin-top:34px;letter-spacing:-.01em}.rail p{color:#a1a1a6;font-size:16px;line-height:1.5;margin-top:6px;text-wrap:balance}
+/* unwind */
+.gate{display:grid;justify-items:center;gap:26px;--p:0}
+.orb{position:relative;width:min(340px,68vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#f5f5f7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.orb svg{position:absolute;inset:0;transform:rotate(-90deg)}.orb circle{fill:none;stroke:#2c2c2e;stroke-width:4}.orb #oring{stroke:#2997ff;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.glow{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 50% 36%,#4aa3ff,#0071e3 52%,#0a3f86);transform:scale(var(--s,.72));opacity:calc(.5 + var(--p)*.5)}.ow{position:relative;text-align:center;pointer-events:none}.ow b{display:block;font:600 clamp(23px,7.4vw,32px)/1.25 var(--disp)}.ow small{display:block;font-size:15px;line-height:1.4;color:rgba(255,255,255,.86);max-width:11em;margin:4px auto 0}
+.dk .pill{background:#2c2c2e;color:#f5f5f7}@media(hover:hover){.dk .pill:hover{background:#3a3a3c}}.gate .acts{min-height:44px;justify-content:center}
 
-/* try */
-.try{padding:clamp(110px,15vw,200px) 0}
-.seg{display:flex;width:max-content;max-width:100%;margin:52px auto 0;background:#e8e8ed;border-radius:99px;padding:4px}
-.seg button{all:unset;cursor:pointer;height:44px;padding:0 clamp(13px,2.2vw,26px);border-radius:99px;font-size:clamp(14px,1.4vw,17px);font-weight:500;white-space:nowrap;transition:background .3s}
-.seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.13)}.seg button:focus-visible{outline:3px solid var(--blue)}
-.sim{display:grid;grid-template-columns:4fr 7fr;gap:clamp(36px,6vw,80px);align-items:center;margin-top:54px}
-.rate{font:600 clamp(96px,12vw,168px)/.95 "SF Pro Display",-apple-system,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-.sets{display:grid;grid-template-columns:repeat(32,1fr);gap:5px}
-.sets i{aspect-ratio:1;border-radius:26%;background:#ededf0;transition:background .3s,transform .4s var(--e)}
-.sets .set{background:#d2d2d7}.sets .full{background:var(--ink)}.sets .hit{background:var(--blue);transform:scale(1.45)}.sets .miss{background:#86868b;transform:scale(1.45)}
-.bits{display:flex;gap:28px;margin-bottom:24px;font-size:15px;color:var(--sec)}.bits b{display:block;font-size:30px;line-height:1.2;color:var(--ink);font-weight:600;letter-spacing:-.02em}
-.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;font-size:14px;color:var(--sec)}.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:var(--k)}
+/* screens */
+#screens .seg{margin-top:30px}.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:22px max(var(--pad),calc((100vw - 1120px)/2)) 4px}.tabs::-webkit-scrollbar,.rail::-webkit-scrollbar,.ch::-webkit-scrollbar,.pan::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:44px;padding:0 18px;border-radius:99px;font-size:16px;font-weight:500;background:var(--gray);transition:background .3s,color .3s}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.cap2{min-height:92px;margin:24px 0}.cap2 h3{font-size:clamp(23px,2.4vw,30px)}.cap2 p{color:var(--sec);margin-top:6px;max-width:36em;text-wrap:pretty}
+.big{width:min(1120px,92vw,118vh);margin:auto}.pan button{display:block;width:100%}.pan img{aspect-ratio:1900/1384;object-fit:contain;transition:opacity .3s}.pan img.sw{opacity:0}.swipe{display:none}
+.rail{display:flex;gap:clamp(26px,3.4vw,48px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:44px max(var(--pad),calc((100vw - 1120px)/2)) 12px;scroll-padding-inline:max(var(--pad),calc((100vw - 1120px)/2))}.rail article{flex:0 0 clamp(232px,20vw,262px);scroll-snap-align:start}.rail h3{margin-top:28px;font-size:20px}.rail p{color:var(--sec);font-size:16px;line-height:1.5;margin-top:4px;text-wrap:pretty}
 
-/* specs */
-.spec{background:#fff;padding:0 0 clamp(100px,14vw,180px)}.spec h2{margin-bottom:clamp(40px,5vw,70px)}
-.sp{display:grid;grid-template-columns:3fr 9fr;gap:24px;border-top:1px solid #d2d2d7;padding:34px 0 38px}
-.sp h3{font-size:26px;letter-spacing:-.015em;line-height:1.25}
-.sp dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:26px 36px}
-.sp dt{font-weight:600;font-size:17px;line-height:1.4}.sp dd{margin:2px 0 0;color:var(--sec);font-size:15px;line-height:1.45}
+/* agents */
+.term{margin-top:clamp(34px,4.4vw,56px);background:#1c1c1e;border-radius:22px;padding:clamp(16px,2vw,24px)}.cmds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,2vw,24px));padding-inline:clamp(16px,2vw,24px)}.cmds::-webkit-scrollbar{display:none}.cmds button{flex:none;min-height:44px;padding:0 17px;border-radius:99px;background:#2c2c2e;font-size:15px;font-weight:500;transition:background .25s}.cmds button[aria-pressed=true]{background:#f5f5f7;color:#1d1d1f}
+pre{font:400 clamp(13px,1.25vw,16px)/1.75 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:0;min-height:330px;padding:22px 2px 4px;white-space:pre-wrap;overflow-wrap:anywhere}pre em{font-style:normal;color:#8e8e93}pre b{font-weight:500;color:#64b5ff}.dk .fine{margin-top:14px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:32px clamp(24px,4vw,56px);margin-top:clamp(44px,5.4vw,76px)}.tri p{color:var(--sec);font-size:17px;margin-top:6px;text-wrap:pretty}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:clamp(30px,4vw,54px)}.nums b{display:block;font:600 clamp(58px,8vw,108px)/1 var(--disp);letter-spacing:-.05em}.nums span{color:var(--sec);font-size:16px;line-height:1.45;display:block;margin-top:8px}.open{margin-top:36px;font-size:17px}
 
-.agents{background:#000;color:#f5f5f7;padding:clamp(110px,15vw,200px) 0}.agents .sub{color:#a1a1a6}
-.term{max-width:900px;margin:clamp(48px,6vw,80px) auto 0;background:#1c1c1e;border-radius:18px;overflow:hidden}
-.term::before{content:"";display:block;width:12px;height:12px;border-radius:50%;margin:18px 0 0 20px;background:#48484a;box-shadow:21px 0 #48484a,42px 0 #48484a}
-pre{font:400 clamp(13px,1.35vw,17px)/1.85 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:0;padding:24px 28px 32px;overflow-x:auto}pre span{display:block}pre em{font-style:normal;color:#86868b}
-.js pre span{opacity:0;transition:opacity .3s;transition-delay:calc(var(--i)*320ms + 300ms)}.js .on pre span{opacity:1}
-.four{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin-top:clamp(56px,7vw,90px)}
-.four h3{font-size:21px;line-height:1.25;letter-spacing:-.012em}.four p{font-size:16px;line-height:1.5;color:var(--sec);margin-top:8px}.dk .four p,.agents .four p{color:#a1a1a6}
-.sync{background:var(--gray);padding:clamp(110px,14vw,190px) 0}
-.proof{padding:clamp(110px,14vw,190px) 0}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin-top:clamp(56px,7vw,90px)}
-.nums b{display:block;font:600 clamp(72px,9.4vw,128px)/1 "SF Pro Display",-apple-system,sans-serif;letter-spacing:-.05em}.nums span{display:block;color:var(--sec);font-size:16px;line-height:1.45;margin-top:10px;max-width:14em}
-.open{margin-top:26px;font-size:17px}.rules{color:var(--sec);font-size:15px;line-height:1.6;margin-top:64px;max-width:62em}
-footer{background:var(--gray);padding:clamp(100px,13vw,170px) 0 34px}
-.btns{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 30px;margin-top:34px}
-.btn{background:var(--blue);color:#fff;border-radius:99px;padding:13px 26px;font-weight:500}.btn:hover{background:#0077ed;text-decoration:none}
-footer .tiny{margin-top:clamp(80px,10vw,130px);padding-top:18px;border-top:1px solid #d2d2d7}
+/* extra features under each chapter */
+.more{margin-top:clamp(36px,4.6vw,64px);border-top:1px solid var(--line);padding-top:6px}.dk .more{border-color:#38383a}.more summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:54px;font:600 19px/1.3 var(--disp)}.more summary::-webkit-details-marker{display:none}.more summary::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);margin-right:6px;opacity:.55;transition:transform .35s var(--e)}.more[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.more dl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 40px;padding:10px 0 6px}.more dt{font-weight:600;font-size:17px}.more dd{margin:0;color:var(--sec);font-size:16px;line-height:1.5}
+
+footer{padding:clamp(80px,10vw,140px) 0 calc(30px + env(safe-area-inset-bottom));text-align:center}footer .lead{margin:18px auto 0}footer .fine{margin-top:clamp(70px,8vw,110px);padding-top:18px;border-top:1px solid var(--line);text-align:left}
+
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;color:#fff}dialog::backdrop{background:rgba(0,0,0,.86)}.bx{width:100%;height:100%;overflow:auto;display:grid;place-items:safe center;padding:clamp(12px,3vw,40px)}.bx img{width:auto;max-width:100%;max-height:calc(100dvh - 2*clamp(12px,3vw,40px));border-radius:14px}dialog[open]{animation:fade .3s}@keyframes fade{0%{opacity:0}}
+.x{position:fixed;z-index:2;top:max(14px,env(safe-area-inset-top));right:14px;width:46px;height:46px;border-radius:50%;background:rgba(72,72,74,.92);display:grid;place-items:center}
+
+@media(max-width:1000px){.ch a{padding:0 8px}}
 @media(max-width:860px){
- body{font-size:17px}nav a{display:none}
- .duo{width:100%;padding-inline:0}.duo .ipad{width:104%;margin-left:14%}.duo .phone{width:33%;left:5%}
- .story .in{display:flex;flex-direction:column;gap:0}.story .in>div:last-child{display:contents}.hold{height:auto}.story .hold{order:-1;top:54px;height:56vh;margin-inline:-24px;z-index:2;background:#000}.story .hold .phone{width:min(46vw,23.5vh)}
- .step{min-height:62vh;justify-content:flex-start;padding-top:24px}.step:last-child{min-height:44vh}
- .w12{display:flex;align-items:flex-start;gap:0}.w12 .keys{margin-top:26px}.zoom{height:190vh}.zoom .hold{height:100vh;height:100svh}.tile .wal{margin-bottom:-28px}.zoom .ipad{width:92vw}
- .tabs{flex-wrap:nowrap;justify-content:start;overflow-x:auto;margin-inline:-24px;padding:4px 24px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.arr{display:none}.keys kbd{width:62px;height:62px;font-size:28px;border-radius:15px}
- .grid{grid-template-columns:1fr}.tile{grid-column:1/-1!important;min-height:380px;padding:28px}.w4{min-height:300px}
- .sim,.sp{grid-template-columns:1fr}.sets{grid-template-columns:repeat(16,1fr)}.four,.nums{grid-template-columns:1fr 1fr;gap:34px 24px}
+ html{scroll-padding-top:52px}body{font-size:17px}
+ .top{top:-50px}.top .in{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding-inline:var(--pad)}.logo{line-height:26px}.lang{margin:9px 0;grid-area:1/2}.logo{grid-area:1/1}.lang button{height:32px;min-width:50px}
+ .ch{grid-area:2/1/3/3;min-width:0;margin-inline:calc(-1*var(--pad));padding:4px var(--pad) 6px;overflow-x:auto;scrollbar-width:none;gap:4px;scroll-behavior:smooth}.ch a{flex:none;font-size:15px;line-height:40px;padding:0 14px}
+ .hero{padding-top:34px}.hero .ico{width:60px;height:60px;border-radius:14px;margin-bottom:20px}.duo{width:100%;height:min(112vw,520px);padding:0;overflow:clip;margin-top:36px;padding-top:6px}.duo .ipad{display:none}.duo .phone{position:static;width:min(66vw,320px);margin:auto}
+ .row,.flip,.even{grid-template-columns:minmax(0,1fr);gap:28px}.even{gap:16px}.flip .card{order:0}.card{border-radius:24px;padding:20px}
+ .side{height:360px;overflow:clip;padding-top:6px;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}.side .phone{width:min(68vw,290px);margin:auto}.side:has(.shot){height:auto;-webkit-mask:none;mask:none;display:flex;flex-direction:column}.side .shot{width:min(86vw,340px);height:380px}.side .shot img{height:auto}.side .cap{order:-1;margin:0 0 16px;font-size:16px}
+ .tl{--h:66px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}
+ .rates{gap:7px}.rates button{font-size:16px}.rates small{font-size:13px}#cacts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#cacts .pill{padding-inline:4px;font-size:clamp(14px,4vw,16px);white-space:nowrap}#cacts .dot::before{margin-right:6px}.days{gap:4px}.days i{height:38px}
+ .more dl{grid-template-columns:1fr;gap:16px}.tri{grid-template-columns:1fr;gap:24px}.nums{grid-template-columns:1fr 1fr}
+ .big{width:auto;margin:0}.ipad.big>div{padding:0;border-radius:0;box-shadow:none;background:none}.pan{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:var(--pad)!important}.pan button{width:max(215vw,820px)}.pan img{border-radius:16px!important}.swipe{display:block;font-size:14px;color:var(--sec);text-align:center;margin-top:14px}
+ .bx.wide{place-items:center start}.bx.wide img{max-width:none;height:min(78dvh,150vw);width:auto}pre{min-height:360px}
 }
-@media(max-width:480px){.four{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js pre span,.js .say p span,.js .step h2,.js .step p{opacity:1!important;transform:none}.curve path{stroke-dashoffset:0}.blank{height:92px}.blank path{stroke-dashoffset:0}.zoom{height:auto}.zoom .hold{height:auto;padding-block:90px;position:relative}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<nav aria-label="Main"><div class="in"><b>GameTrack</b><a href="#tour" data-zh="逐个看">Tour</a><a href="#features" data-zh="功能">Features</a><a href="#agents" data-zh="面向 Agent">For agents</a><a href="#proof" data-zh="验证">Verification</a><a href="#contact" data-zh="联系">Contact</a><div class="lang" role="group" aria-label="Language"><button data-l="zh" aria-pressed="false" lang="zh">中文</button><button data-l="en" aria-pressed="true">EN</button></div></div></nav>
-<header class="hero c">
- <div class="in"><h1 class="rv">GameTrack</h1><p class="sub rv" style="--d:120ms" data-zh="从计划到复习，一个 App 就够。">The whole study day, in one app.</p><small class="rv" style="--d:220ms" data-zh="为 iPhone、iPad 与 Mac 原生打造。">Native on iPhone, iPad and Mac.</small></div>
- <div class="duo"><div class="ipad"><div><img src="assets/day.webp" width="1900" height="1384" alt="iPad day timeline beside a project panel"></div></div><div class="phone "><div><i></i><img src="assets/home.webp" width="780" height="1696"  alt="iPhone home screen with today’s study time"></div></div></div>
-</header>
-<main>
-<section class="say"><div class="in"><p data-zh="GameTrack 帮你排好一天，收好教材，记住每一道错题，在你快忘的时候带它回来。学够了，今晚就安心去玩。">GameTrack plans your day, keeps your textbooks, remembers every mistake and brings each one back before you forget it. When the work is done, it hands you the evening.</p></div></section>
+<header class="top"><div class="in"><a class="logo" href="#top">GameTrack</a><nav class="ch" aria-label="Sections" data-zh-label="章节"><a href="#plan" data-zh="计划">Plan</a><a href="#read" data-zh="阅读">Read</a><a href="#practise" data-zh="练习">Practise</a><a href="#remember" data-zh="记忆">Remember</a><a href="#ask" data-zh="伴学">Ask</a><a href="#unwind" data-zh="放松">Unwind</a><a href="#screens" data-zh="界面">Screens</a><a href="#agents" data-zh="Agent">Agents</a><a href="#trust" data-zh="数据与验证">Data</a></nav><div class="lang" role="group" aria-label="Language"><button data-l="zh" lang="zh">中文</button><button data-l="en" lang="en">EN</button></div></div></header>
+<main id="top">
+<section class="hero"><div class="in">
+ <img class="ico" src="assets/icon.png" width="128" height="128" alt="GameTrack">
+ <h1 data-zh="从早上的计划，到睡前的复习。">From the morning plan to the last review.</h1>
+ <p class="lead" data-zh="GameTrack 把排日程、读书、刷题、复习和放松放进一个 App。为 iPhone、iPad 和 Mac 原生打造。">GameTrack puts planning, reading, practice, review and time off in one app. Native on iPhone, iPad and Mac.</p>
+ <div class="btns"><a class="btn" href="#plan" data-zh="动手试试">Try it here</a><a href="#screens" data-zh="看看真实界面 ›">See the screens ›</a></div></div>
+ <div class="duo"><div class="ipad"><div><img src="assets/day.webp" width="1900" height="1384" alt="GameTrack day view on iPad"></div></div><div class="phone"><span class="bez"><i></i><img src="assets/home.webp" width="780" height="1696" alt="GameTrack home screen on iPhone"></span></div></div>
+</section>
 
-<section class="story"><div class="in">
- <div>
-  <div class="step"><h2 data-zh="说一句，就排好了。">Say it. It’s on the calendar.</h2><p data-zh="写下「今晚 8 点高数 45 分钟」，它就落到该在的位置。排不开时，和 AI 聊几句，先预览新时段，再决定要不要。">Write “calculus tonight at 8, 45 minutes” and it lands in the right place. If the day is full, talk it over with the AI and preview new slots before you accept them.</p></div>
-  <div class="step"><h2 data-zh="答案，可以动手试。">Answers you can touch.</h2><p data-zh="有些概念，自己拨一拨才会懂。AI 伴学会给出能操作的图解，计算由你的设备完成。">Some ideas only click when you move them. The AI companion replies with working diagrams, and your device does the arithmetic.</p></div>
-  <div class="step"><h2 data-zh="坐下来，专心学。">Settle in.</h2><p data-zh="分几轮、歇多久、用哪种表盘，都随你。切到别的 App，灵动岛上也看得到倒计时。">Rounds, breaks and a timer face you like. Leave the app and the countdown stays in the Dynamic Island.</p></div>
-  <div class="step"><h2 data-zh="看清你总错在哪。">See the habit behind the mistake.</h2><p data-zh="偶尔失误不算数。同一类错误在不同题目、不同日子反复出现，才会记在这里。改好了，它也会消失。">One slip means nothing. When the same kind of error returns on different questions and different days, it shows up here, and leaves once you improve.</p></div>
- </div>
- <div><div class="hold"><div class="phone"><div><i></i><img class="on" src="assets/agenda.webp" width="780" height="1696" alt="Agenda on iPhone"><img src="assets/cache.webp" width="780" height="1696" alt="Interactive cache diagram on iPhone"><img src="assets/timer.webp" width="780" height="1696" alt="Focus timer on iPhone"><img src="assets/cognitive.webp" width="780" height="1696" alt="Cognitive profile on iPhone"></div></div></div></div>
+<section class="chap g" id="plan"><div class="in">
+ <div class="hd rv "><h2 data-zh="说一句，就排好了。">Say it. It’s on the calendar.</h2><p data-zh="写下时间和要做的事，它就落进今晚。要是撞上别的安排，先给你一个空档，你点头了才放进去。">Type when and what, and it lands on tonight. If something is already there, you get a free slot to accept or ignore.</p></div>
+ <div class="row"><div class="card rv" id="dplan"><div class="chips" id="pchips"></div><form class="say" id="pform"><input id="pin" autocomplete="off" enterkeyhint="done" maxlength="40" aria-label="Task" data-zh-label="任务"><button class="go" aria-label="Add" data-zh-label="加入"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form><div class="msg" id="pmsg" aria-live="polite"></div><div class="tl" id="ptl"></div></div>
+ <div class="side rv"><button class="phone " data-full="agenda" data-zh-label="放大查看：日历与清单" aria-label="Enlarge: Calendar and agenda"><span class="bez"><i></i><img src="assets/agenda.webp" width="780" height="1696" loading="lazy" alt="" ></span></button></div></div>
+ <details class="more rv"><summary data-zh="计划里还有">More in planning</summary><dl><div><dt data-zh="AI 排程">AI scheduling</dt><dd data-zh="聊着排，先看候选时段，再确认">Talk it through and preview the slots before you accept</dd></div><div><dt data-zh="项目看板">Project boards</dt><dd data-zh="拆成多级步骤，记下从哪里接着做">Nested steps, with a note on where to resume</dd></div><div><dt data-zh="规划白板">Planning whiteboard</dt><dd data-zh="先自由摆放，再排进日程">Lay work out freely, then schedule it</dd></div><div><dt data-zh="专注计时">Focus timer</dt><dd data-zh="翻页钟、细环、极简数字、猫咪陪伴">Flip clock, thin ring, plain digits or a cat for company</dd></div><div><dt data-zh="小组件与灵动岛">Widgets and Live Activities</dt><dd data-zh="主屏幕看倒数，切走了也看得到计时">Countdowns on the Home Screen, the timer in the Dynamic Island</dd></div><div><dt data-zh="作息">Sleep routine</dt><dd data-zh="睡前提醒，配合 Apple 健康的睡眠记录">Bedtime prompts and Apple Health sleep records</dd></div></dl></details>
 </div></section>
 
-<section class="zoom"><div class="hold c"><div class="t"><h2 data-zh="教材，自己会讲解。">A textbook that explains itself.</h2><p data-zh="边读边划。旁边的导读会提炼本页重点、易错点，再出一道题看你懂没懂。">Highlight as you read. The guide beside each page picks out the key points, the traps and a question to check you understood.</p></div><div class="ipad"><div><img src="assets/pdf.webp" width="1900" height="1384" alt="A PDF chapter on iPad with highlights and a page guide"></div></div></div></section>
-
-<section class="tour" id="tour"><div class="in c"><div class="rv"><h2 data-zh="逐个看看。">Look around.</h2><p class="sub" data-zh="iPad 与 Mac 上的十个工作区，共用同一份学习记录。">Ten workspaces on iPad and Mac, all sharing one study record.</p></div><div class="tabs" role="tablist" aria-label="Workspaces"><button role="tab" aria-selected="true" data-zh="今天">Today</button><button role="tab" aria-selected="false" data-zh="日程">Day</button><button role="tab" aria-selected="false" data-zh="周视图">Week</button><button role="tab" aria-selected="false" data-zh="规划白板">Planning board</button><button role="tab" aria-selected="false" data-zh="书架">Library</button><button role="tab" aria-selected="false" data-zh="冲刺">Sprint</button><button role="tab" aria-selected="false" data-zh="错题">Mistakes</button><button role="tab" aria-selected="false" data-zh="数学研究">Mathematics</button><button role="tab" aria-selected="false" data-zh="学习白板">Study board</button><button role="tab" aria-selected="false" data-zh="考公笔记本">Civil service</button></div></div>
-<div class="ipad rv"><div><div class="stack"><img src="assets/today.webp" width="1900" height="1384" class=on alt="Today screen on iPad"><img src="assets/day.webp" width="1900" height="1384" loading=lazy alt="Day screen on iPad"><img src="assets/week.webp" width="1900" height="1384" loading=lazy alt="Week screen on iPad"><img src="assets/wb.webp" width="1900" height="1384" loading=lazy alt="Planning board screen on iPad"><img src="assets/shelf.webp" width="1900" height="1384" loading=lazy alt="Library screen on iPad"><img src="assets/sprintq.webp" width="1900" height="1384" loading=lazy alt="Sprint screen on iPad"><img src="assets/revq.webp" width="1900" height="1384" loading=lazy alt="Mistakes screen on iPad"><img src="assets/math.webp" width="1900" height="1384" loading=lazy alt="Mathematics screen on iPad"><img src="assets/board.webp" width="1900" height="1384" loading=lazy alt="Study board screen on iPad"><img src="assets/civil.webp" width="1900" height="1384" loading=lazy alt="Civil service screen on iPad"></div></div></div><div class="caps" aria-live="polite"><div class=on><h3 data-zh="知道你一天能做多少。">A plan that knows your limit.</h3><p data-zh="到期复习、今日任务和 AI 建议都在一页。排得太满时，它会提议把哪几件往后移。">Due reviews, today’s tasks and suggestions sit on one page. When the list outgrows the day, it offers to move something.</p></div><div><h3 data-zh="时间和项目，并排看。">Time and projects, side by side.</h3><p data-zh="从项目面板把待办的一步拖进时间轴，就排好了。">Drag an open step from the project panel straight onto the timeline.</p></div><div><h3 data-zh="这一周，花在哪里一目了然。">See where the week went.</h3><p data-zh="计划和实际学习记录，放在同一张周历里对照。">What you planned and what you actually did share the same grid.</p></div><div><h3 data-zh="先想清楚，再排时间。">Think first. Schedule later.</h3><p data-zh="把步骤分进画框，随手写画，想好了再排进日历。">Sort steps into frames, sketch by hand, then place them on the calendar.</p></div><div><h3 data-zh="每本书，都停在你读到的那页。">Every book, on the right page.</h3><p data-zh="通用、数学、考公各有书架，进度各自保存。">General, mathematics and civil-service shelves stay apart, each with its own progress.</p></div><div><h3 data-zh="十五分钟，也能练到点上。">Fifteen minutes, well spent.</h3><p data-zh="高危错题和到期闪卡混排，右边就是草稿纸。">Risky mistakes and due cards in one queue, with scratch paper beside the question.</p></div><div><h3 data-zh="找到真正薄弱的地方。">Find the weak spot.</h3><p data-zh="按课程、知识点、错因或状态筛选，再开始练。">Filter by course, topic, cause or status before you start.</p></div><div><h3 data-zh="给数学一个独立空间。">A room of its own for maths.</h3><p data-zh="章节笔记、知识点、错题与套卷集中管理，公式排版清晰。">Chapter notes, topics, questions and papers, with formulas set properly.</p></div><div><h3 data-zh="把知识连成一张图。">Draw how it fits together.</h3><p data-zh="卡片、结论和关系连线铺在画布上，答案先遮住，想看再揭开。">Cards, conclusions and labelled links on an open canvas, with answers covered until you want them.</p></div><div><h3 data-zh="考公，也有专门的位置。">Built for the other exam, too.</h3><p data-zh="行测分模块、申论材料和专项训练，单独成册。">Aptitude modules, essay material and timed drills in their own notebook.</p></div></div></section>
-
-<section class="pocket"><div class="in head"><div class="rv"><h2 data-zh="口袋里，也很完整。">And in your pocket.</h2></div><div class="arr"><button data-d="-1" aria-label="Previous"><svg width="18" height="18" fill="none" stroke="#f5f5f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 5 9l6 6"/></svg></button><button data-d="1" aria-label="Next"><svg width="18" height="18" fill="none" stroke="#f5f5f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 3 6 6-6 6"/></svg></button></div></div>
-<div class="rail" tabindex="0" aria-label="iPhone screens"><article><div class="phone "><div><i></i><img src="assets/home2.webp" width="780" height="1696" loading=lazy alt="Projects up front on iPhone"></div></div><h3 data-zh="项目放在眼前">Projects up front</h3><p data-zh="每张封面都能看到进度。">Progress shows on each cover.</p></article><article><div class="phone "><div><i></i><img src="assets/stats.webp" width="780" height="1696" loading=lazy alt="The honest total on iPhone"></div></div><h3 data-zh="学了多久，一看便知">The honest total</h3><p data-zh="累计时长、每日活跃与复盘次数。">Hours, streaks and review counts.</p></article><article><div class="phone "><div><i></i><img src="assets/taste2.webp" width="780" height="1696" loading=lazy alt="A library of your taste on iPhone"></div></div><h3 data-zh="你的品味库">A library of your taste</h3><p data-zh="游戏、影视与书籍，由你打分。">Games, films and books, scored by you.</p></article><article><div class="phone "><div><i></i><img src="assets/game.webp" width="780" height="1696" loading=lazy alt="Every session kept on iPhone"></div></div><h3 data-zh="每次游玩都有记录">Every session kept</h3><p data-zh="时长、进度和自己的短评。">Playtime, progress and your own review.</p></article><article><div class="phone "><div><i></i><img src="assets/profile.webp" width="780" height="1696" loading=lazy alt="It learns how you study on iPhone"></div></div><h3 data-zh="懂你的学习习惯">It learns how you study</h3><p data-zh="目标、精力和节奏，都会影响排程。">Goals, energy and pace shape each plan.</p></article><article><div class="phone "><div><i></i><img src="assets/achievements.webp" width="780" height="1696" loading=lazy alt="Milestones worth keeping on iPhone"></div></div><h3 data-zh="值得收藏的里程碑">Milestones worth keeping</h3><p data-zh="用真实的专注时长解锁。">Unlocked by real hours of focus.</p></article><article><div class="phone "><div><i></i><img src="assets/impulse.webp" width="780" height="1696" loading=lazy alt="A pause before you play on iPhone"></div></div><h3 data-zh="开玩前，先停一秒">A pause before you play</h3><p data-zh="双手按住，想清楚再开始。">Hold both thumbs down to go on.</p></article></div></section>
-
-<section class="bento" id="features"><div class="in"><div class="c rv"><h2 data-zh="每个细节，都认真做。">Small things, done properly.</h2></div>
-<div class="grid">
- <article class="tile w7 rv"><h3 data-zh="上次停在哪，这次就从哪接着做。">Pick up exactly where you stopped.</h3><p data-zh="把项目拆成步骤，给自己留句话，直接从那一步开始计时。">Break a project into steps, leave yourself a note and start the timer from the step itself.</p><div class="v proj"><img src="assets/project.webp" width="570" height="804" loading="lazy" alt="Project panel with progress and the next action"></div></article>
- <article class="tile dark w5 rv" style="--d:100ms"><h3 data-zh="抬眼就是时间。">Time, at a glance.</h3><p data-zh="四种计时表盘。这一个，走的是你此刻的时间。">Four timer faces. This one shows your clock right now.</p><div class="v clock" aria-hidden="true"><b></b><b></b></div></article>
- <article class="tile w5 rv"><h3 data-zh="赶在忘记之前。">Back before you forget.</h3><p data-zh="FSRS-6 会随着记忆变牢，把下一次复习推得更远。">FSRS-6 spaces each review a little further than the last as the memory settles.</p><div class="v curve" aria-hidden="true"><svg viewBox="0 0 400 190" width="100%"><path pathLength="1" d="M8 20C20 70 30 92 44 104L44 20C66 66 88 88 112 100L112 20C150 60 190 82 226 94L226 20C286 52 340 70 392 80"/><circle cx="44" cy="20" r="7"/><circle cx="112" cy="20" r="7"/><circle cx="226" cy="20" r="7"/></svg></div></article>
- <article class="tile w7 rv" style="--d:100ms;background:#fbfbfd"><h3 data-zh="折起已会的，腾出地方思考。">Fold the page. Make room to think.</h3><p data-zh="会的段落收起来，在正文中间展开一块空白。原 PDF 始终不动。">Hide the paragraphs you know and open blank paper mid-page. The original PDF is never changed.</p><div class="v page" aria-hidden="true"><u style="width:52%"></u><u></u><u style="width:94%"></u><div class="fold"><div><u></u><u style="width:88%"></u><u style="width:97%"></u><u style="width:60%"></u></div></div><div class="blank"><svg viewBox="0 0 260 70" fill="none" stroke="#0071e3" stroke-width="3.5" stroke-linecap="round"><path d="M6 46C20 8 34 8 38 34S58 60 70 34 92 10 98 36 118 58 132 36 158 14 166 36 190 56 206 34 232 20 254 30"/></svg></div><u></u><u style="width:90%"></u><u style="width:72%"></u></div></article>
- <article class="tile dark w7 rv" style="background:#111215"><h3 data-zh="它来整理，你来决定。">It tidies up. You have the last word.</h3><p data-zh="AI 管家补错因、串考点、合并重复卡片。每处改动都有前后对照，随时可以撤回。">The AI steward fills in causes, links topics and merges duplicates. Every change shows before and after, and any of them can be undone.</p><div class="gap"></div><div class="v shot"><img src="assets/butler.webp" width="1420" height="910" loading="lazy" alt="AI steward change log with before and after text"></div></article>
- <article class="tile dark w5 rv" style="--d:100ms;background:#0d1014"><h3 data-zh="认真学，尽情玩。">Study earns the fun.</h3><p data-zh="学习时间换成不同等级的时间币，花在游戏、电影和音乐上。休息，也是计划的一部分。">Study time becomes coins in four grades. Games, films and music spend them, so rest is part of the plan.</p><div class="v wal"><img src="assets/wallet.webp" width="1026" height="428" loading="lazy" alt="Wallet with S, A, B and C coin cards"></div></article>
- <article class="tile w12 rv"><h3 data-zh="一个快捷键，全都找到。">Everything, one shortcut away.</h3><p data-zh="笔记、卡片、错题、任务、PDF 高亮。">Notes, cards, mistakes, tasks and PDF highlights.</p><div class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></div></article>
-</div></div></section>
-
-<section class="try"><div class="in"><div class="c rv"><h2 data-zh="亲手试一张图。">Try a diagram.</h2><p class="sub" data-zh="四个地址抢 16 KiB 缓存里的同一个位置。多给每组几行，看命中率怎么涨上去。">Four addresses compete for one spot in a 16 KiB cache. Give each set more room and watch the hit rate climb.</p></div>
- <div class="seg" role="group" aria-label="Associativity"><button data-w="1" data-zh="直接映射">Direct</button><button data-w="2" data-zh="2 路">2-way</button><button data-w="4" data-zh="4 路">4-way</button><button data-w="256" data-zh="全相联">Fully associative</button></div>
- <div class="sim"><div><div class="rate" id="rate">0%</div><div id="cnt" style="color:var(--sec);margin-top:12px"></div></div>
- <div><div class="bits"><div><b id="bt"></b><span data-zh="Tag 位">Tag bits</span></div><div><b id="bi"></b><span data-zh="组号位">Set index bits</span></div><div><b id="bo"></b><span data-zh="偏移位">Offset bits</span></div></div><div class="sets" id="sets" aria-hidden="true"></div><div class="key"><span style="--k:#0071e3" data-zh="命中">Hit</span><span style="--k:#86868b" data-zh="未命中">Miss</span><span style="--k:#1d1d1f" data-zh="已占用">In use</span><span style="--k:#d2d2d7" data-zh="同一组">Same set</span></div></div></div>
+<section class="chap" id="read"><div class="in">
+ <div class="hd rv "><h2 data-zh="书可以折，也可以写。">Fold it. Write on it.</h2><p data-zh="会的段落收起来，没懂的地方撑开一块空白，直接写。原来的 PDF 不会变。">Tuck away what you know, open blank paper where you don’t, and write. The original PDF never changes.</p></div>
+ <div class="row flip"><div class="card line rv" id="dread"><div class="tools" id="rtools" role="toolbar" aria-label="Page tools" data-zh-label="页面工具"></div><p class="msg" id="rmsg" aria-live="polite"></p><div class="page" id="rpage"></div></div>
+ <div class="side rv"><button class="shot tall" data-full="pdf" aria-label="Enlarge: page guide" data-zh-label="放大查看：本页导读"><img src="assets/guide.webp" width="526" height="1252" loading="lazy" alt=""></button><p class="cap" data-zh="每一页旁边都有导读：先问你，再讲给你听。">A guide sits beside every page. It asks first, then explains.</p></div></div>
+ <details class="more rv"><summary data-zh="阅读里还有">More in reading</summary><dl><div><dt data-zh="框选收题">Question capture</dt><dd data-zh="框住题目，连同出处一起进错题本">Draw a box and the question goes to your notebook, source included</dd></div><div><dt data-zh="手写引擎">Ink engine</dt><dd data-zh="压感、平滑、图形修正，放大依然清晰">Pressure, smoothing, shape correction and sharp zoom</dd></div><div><dt data-zh="PDF 书架">PDF library</dt><dd data-zh="高亮、页面管理与学习笔记">Highlights, page management and study notes</dd></div><div><dt data-zh="闪记">Quick capture</dt><dd data-zh="听课速记，直接变成卡片">Lecture shorthand becomes cards</dd></div><div><dt data-zh="网课记录">Video courses</dt><dd data-zh="B 站网课和学习任务放在一起">Bilibili course history beside your tasks</dd></div></dl></details>
 </div></section>
 
-<section class="spec"><div class="in"><div class="rv"><h2 data-zh="全部功能。">Everything it does.</h2></div><section class="sp rv"><h3 data-zh="计划">Plan</h3><dl><div><dt data-zh="日历与清单">Calendar and agenda</dt><dd data-zh="日、周、月视图，按上午、下午、晚间分组">Day, week and month views, grouped by time of day</dd></div><div><dt data-zh="AI 排程">AI scheduling</dt><dd data-zh="聊着排，先预览时段，再确认">Talk it through, preview the slots, then accept</dd></div><div><dt data-zh="项目看板">Project boards</dt><dd data-zh="支持多级步骤，记下从哪里接着做">Nested steps, with a note on where to resume</dd></div><div><dt data-zh="规划白板">Planning whiteboard</dt><dd data-zh="先自由摆放，再排进日程">Lay work out freely, then place it on the schedule</dd></div><div><dt data-zh="专注计时">Focus timer</dt><dd data-zh="翻页钟、细环、极简数字、猫咪陪伴">Flip clock, thin ring, plain digits or a cat companion</dd></div><div><dt data-zh="小组件与实时活动">Widgets and Live Activities</dt><dd data-zh="主屏幕看倒数，灵动岛看计时">Countdowns on the Home Screen, the timer in the Dynamic Island</dd></div></dl></section><section class="sp rv"><h3 data-zh="阅读">Read</h3><dl><div><dt data-zh="PDF 书架">PDF library</dt><dd data-zh="高亮、页面管理与学习笔记">Highlights, page management and study notes</dd></div><div><dt data-zh="折叠与留白">Fold and insert</dt><dd data-zh="原文件始终不改动">The original file is never changed</dd></div><div><dt data-zh="手写引擎">Ink engine</dt><dd data-zh="压感、平滑、图形修正，放大依然清晰">Pressure, smoothing, shape correction and sharp zoom</dd></div><div><dt data-zh="框选收题">Question capture</dt><dd data-zh="框住题目，连同出处一起收进错题本">Send a question to the notebook with its source</dd></div><div><dt data-zh="闪记">Quick capture</dt><dd data-zh="听课速记直接变成卡片">Lecture shorthand becomes cards</dd></div><div><dt data-zh="网课记录">Video courses</dt><dd data-zh="B 站网课记录与学习任务放在一起">Bilibili course history beside your tasks</dd></div></dl></section><section class="sp rv"><h3 data-zh="练习">Practise</h3><dl><div><dt data-zh="错题本">Mistake notebook</dt><dd data-zh="作答、手写、错因与关联题目都在一处">Attempt, handwriting, cause and linked questions</dd></div><div><dt data-zh="变式题池">Variants</dt><dd data-zh="改写选项，背答案位置不再管用">Reworded options, so memorising a letter stops working</dd></div><div><dt data-zh="学科工作区">Subject workspaces</dt><dd data-zh="数学、通用复盘与考公分开管理">Mathematics, general review and civil-service exams</dd></div><div><dt data-zh="限时套卷">Timed papers</dt><dd data-zh="整卷计时练习">Practise a full paper against the clock</dd></div><div><dt data-zh="认知档案">Cognitive profile</dt><dd data-zh="12 种反复出现的思维问题，由固定规则判定">Twelve recurring thinking patterns, found by fixed rules</dd></div></dl></section><section class="sp rv"><h3 data-zh="记忆">Remember</h3><dl><div><dt data-zh="FSRS-6 复习">FSRS-6 review</dt><dd data-zh="间隔随你的记忆情况调整">Intervals adapt to how well you remember</dd></div><div><dt data-zh="闪卡">Flashcards</dt><dd data-zh="支持挖空与图片遮挡">Cloze deletions and image occlusion</dd></div><div><dt data-zh="考前冲刺">Exam sprint</dt><dd data-zh="定好考期和每日时长，自动混排">A date, a daily budget and one mixed queue</dd></div><div><dt data-zh="随身听与背诵">Listen and recite</dt><dd data-zh="听笔记、开口背，看看漏了什么">Hear your notes, recite them, see what you missed</dd></div><div><dt data-zh="知识图谱">Knowledge graph</dt><dd data-zh="笔记、卡片、题目、任务与 PDF 双向关联">Notes, cards, questions, tasks and PDFs, linked both ways</dd></div><div><dt data-zh="单词">Vocabulary</dt><dd data-zh="接入 SpellDash 的每日词量与错误">Daily counts and errors from SpellDash</dd></div></dl></section><section class="sp rv"><h3 data-zh="伴学">Ask</h3><dl><div><dt data-zh="AI 伴学">AI companion</dt><dd data-zh="从你正在看的题目、笔记或页面开始">Starts from the question, note or page on screen</dd></div><div><dt data-zh="互动图解">Interactive diagrams</dt><dd data-zh="Cache、最短路、流水线、页表、TCP 窗口">Caches, shortest paths, pipelines, page tables, TCP windows</dd></div><div><dt data-zh="学习白板">Study whiteboard</dt><dd data-zh="手写、卡片、连线、函数图与遮挡胶带">Pencil, cards, connectors, plots and cover tape</dd></div><div><dt data-zh="可撤回的操作">Undoable actions</dt><dd data-zh="改写笔记前一定先给你看差异">Rewriting a note always shows a diff first</dd></div><div><dt data-zh="全局搜索">Global search</dt><dd data-zh="笔记、卡片、错题、任务与 PDF 高亮">Notes, cards, mistakes, tasks and PDF highlights</dd></div></dl></section><section class="sp rv"><h3 data-zh="放松">Unwind</h3><dl><div><dt data-zh="时间银行">Time bank</dt><dd data-zh="学习赚时间币，娱乐花时间币">Coins earned by studying, spent on leisure</dd></div><div><dt data-zh="品味库">Taste library</dt><dd data-zh="游戏、影视与书籍，用你自己的标准评分">Games, films, series and books, with your own ratings</dd></div><div><dt data-zh="Steam 导入">Steam import</dt><dd data-zh="导入已有游戏与游玩时长">Owned games and playtime</dd></div><div><dt data-zh="作息">Sleep routine</dt><dd data-zh="睡前提醒与 Apple 健康睡眠记录">Bedtime prompts and Apple Health sleep records</dd></div><div><dt data-zh="音乐记录">Music sessions</dt><dd data-zh="Spotify 听歌与学习记录对照">Spotify listening beside your study</dd></div><div><dt data-zh="成就">Achievements</dt><dd data-zh="里程碑，还有几个彩蛋">Milestones, and a few hidden ones</dd></div></dl></section></div></section>
-
-<section class="agents" id="agents"><div class="in"><div class="c rv"><h2 data-zh="你的 Agent，也能用。">Your agent can use it too.</h2><p class="sub" data-zh="gt-cli 让外部 Agent 读到与 App 相同的学习记录，同时严格限定它能改什么。">gt-cli gives an outside agent the same study record the app uses, with firm limits on what it can change.</p></div>
- <div class="term rv"><pre tabindex="0" aria-label="Example commands"><span><em>$</em> gt explore overview --json</span><span><em>$</em> gt cognitive --status confirmed --json</span><span><em>$</em> gt plan apply --plan-file plan.json --dry-run --json</span><span><em>{"ok": false, "error": {"code": "PlanValidationError",</em></span><span><em> "exit_code": 2, "message": "..."}}</em></span></pre></div>
- <div class="four"><div class="rv"><h3 data-zh="放心读取">Read safely</h3><p data-zh="查看任务、笔记和题目，不会改动任何内容。">Exploring tasks, notes and questions never changes them.</p></div><div class="rv"><h3 data-zh="先预演">Rehearse first</h3><p data-zh="写入支持 --dry-run。规划要么全部生效，要么完全不动。">Writes take --dry-run. A plan applies completely or not at all.</p></div><div class="rv"><h3 data-zh="错得明白">Fail clearly</h3><p data-zh="固定退出码加 JSON 错误，分得清是输入有误还是网络问题。">Fixed exit codes and JSON errors tell bad input from a bad network.</p></div><div class="rv"><h3 data-zh="互不干扰">Stay apart</h3><p data-zh="工作区彼此独立，多个 Agent 可以同时运行。">Separate workspaces keep parallel agents out of each other’s way.</p></div></div>
+<section class="chap g" id="practise"><div class="in">
+ <div class="hd rv "><h2 data-zh="背选项，没有用。">Memorising the letter won’t help.</h2><p data-zh="重做时选项会换位置。错在哪一步，它也替你记着。">Options change places when you try again, and the step you missed is remembered.</p></div>
+ <div class="row even"><div class="card rv" id="dquiz"><p class="q" id="qtext"></p><div class="opts" id="qopts"></div><div class="msg" id="qmsg" aria-live="polite"></div><div class="acts"><button class="pill" id="qagain"></button></div></div>
+ <div class="card rv" id="dcog"><h3 data-zh="偶尔失误，不算数。">One slip doesn’t count.</h3><p class="note" data-zh="14 天里，同类错误出现 3 次、涉及不同的题和不同的日子，才会进入认知档案。每按一下就过一天，试试看。">The same kind of error has to appear three times in 14 days, on different questions and days, before it enters your profile. Each tap is one day.</p><div class="stat" id="cstat" aria-live="polite"></div><div class="days" id="cdays" aria-hidden="true"></div><div class="acts" id="cacts"></div></div></div>
+ <details class="more rv"><summary data-zh="练习里还有">More in practice</summary><dl><div><dt data-zh="错题本">Mistake notebook</dt><dd data-zh="作答、手写、错因和关联题目都在一处">Attempt, handwriting, cause and linked questions in one place</dd></div><div><dt data-zh="变式题">Variants</dt><dd data-zh="换个问法再考你一次">The same idea, asked another way</dd></div><div><dt data-zh="限时套卷">Timed papers</dt><dd data-zh="整卷计时练习">A full paper against the clock</dd></div><div><dt data-zh="学科工作区">Subject workspaces</dt><dd data-zh="数学、复盘与考公分开管理">Mathematics, general review and civil-service exams kept apart</dd></div><div><dt data-zh="认知档案">Cognitive profile</dt><dd data-zh="12 种思维问题，由固定规则判定，不靠 AI 猜">Twelve thinking patterns, judged by fixed rules rather than AI guesses</dd></div></dl></details>
 </div></section>
 
-<section class="sync"><div class="in"><div class="c rv"><h2 data-zh="每台设备，步调一致。">In step on every device.</h2><p class="sub" data-zh="通过你自己的 WebDAV 或 iCloud 同步。设置同步密码后，备份在离开设备前就已加密。">Sync through your own WebDAV or iCloud. Set a sync password and backups are encrypted before they leave the device.</p></div>
- <div class="four"><div class="rv"><h3 data-zh="AES-256-GCM">AES-256-GCM</h3><p data-zh="Swift 与 Python 读写同一种加密格式。">Swift and Python read and write the same encrypted format.</p></div><div class="rv"><h3 data-zh="只传变化">Only what changed</h3><p data-zh="SHA-256 清单配合 HTTP 304，已是最新的文件直接跳过。">SHA-256 manifests and HTTP 304 skip files already up to date.</p></div><div class="rv"><h3 data-zh="不盲目覆盖">No blind overwrites</h3><p data-zh="云端有了新内容，会先合并再上传。">If the remote copy has moved on, the app merges first.</p></div><div class="rv"><h3 data-zh="防止意外丢失">A brake on data loss</h3><p data-zh="记录无故变少时，上传会立即停止。">Records vanish without a deletion marker? The upload stops.</p></div></div>
+<section class="chap" id="remember"><div class="in">
+ <div class="hd rv "><h2 data-zh="快忘的时候，再见一面。">Back just before you forget.</h2><p data-zh="记得越牢，下次隔得越久。选一个你此刻的感觉，看它把下次排到哪天。">The better you know it, the longer it waits. Pick how it felt and see when the next review lands.</p></div>
+ <div class="card line wide rv" id="dfsrs"><div class="due"><div><span id="flab"></span><b id="fnext"></b></div><button class="pill" id="freset"></button></div><svg id="fchart" role="img" aria-label="Memory curve" data-zh-label="记忆曲线"></svg><div class="rates" id="frates"></div><p class="fine" data-zh="用 App 里同一套 FSRS-6 公式和默认参数，在你的浏览器里现算。为了好懂，省略了当天重学的步骤。">Calculated in your browser with the app’s own FSRS-6 formulas and default parameters. Same-day relearning steps are left out to keep it simple.</p></div>
+ <details class="more rv"><summary data-zh="记忆里还有">More in memory</summary><dl><div><dt data-zh="闪卡">Flashcards</dt><dd data-zh="支持挖空与图片遮挡">Cloze deletions and image occlusion</dd></div><div><dt data-zh="考前冲刺">Exam sprint</dt><dd data-zh="定好考期和每日时长，自动混排">A date, a daily budget and one mixed queue</dd></div><div><dt data-zh="随身听与背诵">Listen and recite</dt><dd data-zh="听笔记，开口背，看看漏了什么">Hear your notes, recite them, see what you missed</dd></div><div><dt data-zh="知识图谱">Knowledge graph</dt><dd data-zh="笔记、卡片、题目、任务与 PDF 互相关联">Notes, cards, questions, tasks and PDFs, linked both ways</dd></div><div><dt data-zh="单词">Vocabulary</dt><dd data-zh="接入 SpellDash 的每日词量与错误">Daily counts and errors from SpellDash</dd></div></dl></details>
 </div></section>
 
-<section class="proof" id="proof"><div class="in"><div class="rv"><h2 data-zh="每次改动，都有检查。">Checked, every change.</h2><p class="sub" style="margin-left:0" data-zh="排序、PDF 锚点或字节格式的一处小改动，可能弄坏三层之外的功能。这些检查就是为此而设。">A small edit to sorting, a PDF anchor or a byte layout can break something three layers away. These checks look for that.</p></div>
- <div class="nums rv"><div><b data-n>14</b><span data-zh="条架构规则，由自定义检查器执行">architecture rules in a custom linter</span></div><div><b data-n>80</b><span data-zh="个 Swift 单元测试文件">Swift unit-test files</span></div><div><b data-n>8</b><span data-zh="个界面测试文件">UI-test files</span></div><div><b data-n>101</b><span data-zh="项命令行测试，2026 年 12 月 23 日全部通过">command-line tests, all passing on 23 December 2026</span></div></div>
- <p class="rules rv" data-zh="14 条规则包括：iOS 16.4 兼容、双库隔离、导航约定、PDF 纸面背景、不含密钥与个人路径、提示词打包、备份组件完整、墨迹随缩放一致、PDF 选择器约定、严格弱序、笔记本界面统一、学习材料来源、规划白板落位、PDF 书架归属。">The 14 rules cover iOS 16.4 compatibility, two separate libraries, navigation contract, PDF paper backdrop, no secrets or personal paths, prompt bundle, complete backups, ink that scales with zoom, PDF picker contract, strict weak ordering, shared notebook interface, study material sources, planning board placement and PDF library ownership.</p>
- <p class="open rv"><span data-zh="其中三条规则已开源为 swift-compat-lint，任何 Swift 项目都能用。">Three of these rules are open source as swift-compat-lint, free to use on any Swift project.</span> <a href="https://github.com/gametrack-labs/gametrack-showcase#quickstart-swift-compat-lint-mit-zero-dependencies"><span data-zh="在 GitHub 查看 ›">See it on GitHub ›</span></a></p>
+<section class="chap g" id="ask"><div class="in">
+ <div class="hd rv "><h2 data-zh="看不懂，就拨一拨。">Stuck? Move it around.</h2><p data-zh="AI 伴学不只写字，还会给你能操作的图。这张图里，四个地址在抢缓存里的同一个位置。">The AI companion can answer with a diagram you operate. Here, four addresses compete for one spot in a cache.</p></div>
+ <div class="row"><div class="card rv" id="dcache"><div class="seg" id="cways" role="group" aria-label="Associativity" data-zh-label="相联度"></div><div class="rate"><b id="crate"></b><span id="ccnt"></span></div><div class="cset" id="cset"></div><div class="reads" id="creads"></div><div class="msg" id="cmsg" aria-live="polite"></div><div class="acts" id="cact2"></div></div>
+ <div class="side rv"><button class="phone " data-full="cache" data-zh-label="放大查看：互动图解" aria-label="Enlarge: Interactive diagram"><span class="bez"><i></i><img src="assets/cache.webp" width="780" height="1696" loading="lazy" alt="" ></span></button></div></div>
+ <details class="more rv"><summary data-zh="伴学里还有">More from the companion</summary><dl><div><dt data-zh="从眼前开始">Starts where you are</dt><dd data-zh="它先看到你正在看的题、笔记或页面">It sees the question, note or page on your screen</dd></div><div><dt data-zh="更多图解">More diagrams</dt><dd data-zh="最短路、流水线、页表、TCP 窗口">Shortest paths, pipelines, page tables and TCP windows</dd></div><div><dt data-zh="学习白板">Study whiteboard</dt><dd data-zh="手写、卡片、连线、函数图与遮挡胶带">Pencil, cards, connectors, plots and cover tape</dd></div><div><dt data-zh="改动可撤回">Undoable edits</dt><dd data-zh="改写笔记前，先给你看差异">You see a diff before a note is rewritten</dd></div><div><dt data-zh="全局搜索">Global search</dt><dd data-zh="⌘K 找到笔记、卡片、错题、任务与 PDF 高亮">⌘K finds notes, cards, mistakes, tasks and PDF highlights</dd></div></dl></details>
+</div></section>
+
+<section class="chap dk" id="unwind"><div class="in">
+ <div class="hd rv "><h2 data-zh="想玩？先喘口气。">Want to play? Breathe first.</h2><p data-zh="学习会攒下时间币，拿去换游戏和电影。开玩之前，先按住七秒半，想想是不是真的要玩。">Studying earns coins to spend on games and films. Before you start, hold for seven and a half seconds and decide if you mean it.</p></div>
+ <div class="row"><div class="gate rv" id="dgate"><button class="orb" id="orb"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle id="oring" cx="100" cy="100" r="94" pathLength="1"/></svg><span class="glow"></span><span class="ow"><b id="ot"></b><small id="oh"></small></span></button><div class="acts" id="oacts" aria-live="polite"></div></div>
+ <div class="side rv"><button class="phone " data-full="impulse" data-zh-label="放大查看：冲动拦截" aria-label="Enlarge: The pause screen"><span class="bez"><i></i><img src="assets/impulse.webp" width="780" height="1696" loading="lazy" alt="" ></span></button></div></div>
+ <details class="more rv"><summary data-zh="放松里还有">More for time off</summary><dl><div><dt data-zh="时间银行">Time bank</dt><dd data-zh="学习赚时间币，娱乐花时间币">Coins earned by studying, spent on leisure</dd></div><div><dt data-zh="品味库">Taste library</dt><dd data-zh="游戏、影视与书籍，用你自己的标准评分">Games, films, series and books, rated your way</dd></div><div><dt data-zh="Steam 导入">Steam import</dt><dd data-zh="导入已有游戏与游玩时长">Bring in owned games and playtime</dd></div><div><dt data-zh="音乐记录">Music sessions</dt><dd data-zh="Spotify 听歌与学习记录对照">Spotify listening beside your study</dd></div><div><dt data-zh="成就">Achievements</dt><dd data-zh="里程碑，还有几个彩蛋">Milestones, and a few hidden ones</dd></div></dl></details>
+</div></section>
+
+<section class="chap" id="screens"><div class="in"><div class="hd rv "><h2 data-zh="真实界面，随便翻。">The real thing, screen by screen.</h2><p data-zh="以下都是运行中的 App，内容是示例数据。点一下可以放大。">Every image is the running app with sample data. Tap one to enlarge it.</p></div>
+ <div class="seg" id="sseg" role="group" aria-label="Device" data-zh-label="设备"><button data-d="pad" data-zh="iPad 与 Mac">iPad and Mac</button><button data-d="phone" data-zh="iPhone">iPhone</button></div></div>
+ <div id="pad"><div class="tabs" role="tablist" aria-label="Workspaces" data-zh-label="工作区"><button role="tab" data-i="0" data-zh="今天">Today</button><button role="tab" data-i="1" data-zh="日程">Day</button><button role="tab" data-i="2" data-zh="周视图">Week</button><button role="tab" data-i="3" data-zh="规划白板">Planning board</button><button role="tab" data-i="4" data-zh="书架">Library</button><button role="tab" data-i="5" data-zh="冲刺">Sprint</button><button role="tab" data-i="6" data-zh="错题">Mistakes</button><button role="tab" data-i="7" data-zh="数学研究">Mathematics</button><button role="tab" data-i="8" data-zh="学习白板">Study board</button><button role="tab" data-i="9" data-zh="考公笔记本">Civil service</button><button role="tab" data-i="10" data-zh="AI 管家">AI steward</button></div><div class="in"><div class="cap2" aria-live="polite"><h3 id="sh"></h3><p id="sp"></p></div></div><div class="ipad big"><div class="pan" id="span"><button id="sbtn" aria-label="Enlarge" data-zh-label="放大查看"><img id="simg" width="1900" height="1384" alt="" loading="lazy"></button></div></div><p class="swipe" data-zh="左右滑动，看完整屏">Swipe sideways to see the rest</p></div>
+ <div id="phones" hidden><div class="rail" tabindex="0" aria-label="iPhone screens" data-zh-label="iPhone 界面"><article><button class="phone " data-full="home2" data-zh-label="放大查看：项目放在眼前" aria-label="Enlarge: Projects up front"><span class="bez"><i></i><img src="assets/home2.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="项目放在眼前">Projects up front</h3><p data-zh="封面上就能看到进度。">Progress shows on each cover.</p></article><article><button class="phone " data-full="timer" data-zh-label="放大查看：坐下来，专心学" aria-label="Enlarge: Settle in"><span class="bez"><i></i><img src="assets/timer.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="坐下来，专心学">Settle in</h3><p data-zh="几轮、歇多久、用哪种表盘，都随你。">Rounds, breaks and a timer face you like.</p></article><article><button class="phone " data-full="stats" data-zh-label="放大查看：学了多久，一看便知" aria-label="Enlarge: The honest total"><span class="bez"><i></i><img src="assets/stats.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="学了多久，一看便知">The honest total</h3><p data-zh="累计时长、近七天和复盘次数。">Total hours, the last seven days and review counts.</p></article><article><button class="phone " data-full="cognitive" data-zh-label="放大查看：看清你总错在哪" aria-label="Enlarge: See the habit"><span class="bez"><i></i><img src="assets/cognitive.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="看清你总错在哪">See the habit</h3><p data-zh="反复出现的错误才会记在这里。">Only mistakes that keep coming back.</p></article><article><button class="phone " data-full="taste2" data-zh-label="放大查看：你的品味库" aria-label="Enlarge: A library of your taste"><span class="bez"><i></i><img src="assets/taste2.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="你的品味库">A library of your taste</h3><p data-zh="游戏、影视和书，分数由你打。">Games, films and books, scored by you.</p></article><article><button class="phone " data-full="game" data-zh-label="放大查看：每次游玩都有记录" aria-label="Enlarge: Every session kept"><span class="bez"><i></i><img src="assets/game.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="每次游玩都有记录">Every session kept</h3><p data-zh="时长、进度和自己的短评。">Playtime, progress and your own review.</p></article><article><button class="phone " data-full="profile" data-zh-label="放大查看：知道你怎么学" aria-label="Enlarge: It knows how you study"><span class="bez"><i></i><img src="assets/profile.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="知道你怎么学">It knows how you study</h3><p data-zh="目标、精力和节奏，都会影响排程。">Goals, energy and pace shape each plan.</p></article><article><button class="phone " data-full="achievements" data-zh-label="放大查看：值得留下的里程碑" aria-label="Enlarge: Milestones worth keeping"><span class="bez"><i></i><img src="assets/achievements.webp" width="780" height="1696" loading="lazy" alt="" ></span></button><h3 data-zh="值得留下的里程碑">Milestones worth keeping</h3><p data-zh="用真实的专注时长解锁。">Unlocked by real hours of focus.</p></article></div></div>
+</section>
+
+<section class="chap dk" id="agents"><div class="in">
+ <div class="hd rv "><h2 data-zh="你的 Agent，也能用。">Your agent can use it too.</h2><p data-zh="gt-cli 让外部 Agent 读到和 App 相同的学习记录，也管住它能改什么。点一条命令试试。">gt-cli gives an outside agent the same study record as the app, and limits what it can change. Pick a command.</p></div>
+ <div class="term rv"><div class="cmds" id="acmds"></div><pre id="aout" tabindex="0" aria-live="polite"></pre></div>
+ <p class="fine" data-zh="输出取自真实运行，用的是示例工作区，内容有删减。">Real output from a sample workspace, shortened.</p>
+ <div class="tri"><div class="rv"><h3 data-zh="先读，不碰">Reading changes nothing</h3><p data-zh="查任务、笔记和题目，都是只读。">Looking up tasks, notes and questions is read-only.</p></div><div class="rv"><h3 data-zh="先预演，再写入">Rehearse, then write</h3><p data-zh="加上 --dry-run 就只看结果。整份规划要么全部生效，要么完全不动。">Add --dry-run to see the result only. A whole plan applies completely or not at all.</p></div><div class="rv"><h3 data-zh="错了，说得清楚">Clear when it fails</h3><p data-zh="固定退出码加 JSON 错误，Agent 知道是输入有误还是网络不通。">Fixed exit codes and JSON errors tell an agent whether to fix its input or retry.</p></div></div>
+</div></section>
+
+<section class="chap g" id="trust"><div class="in">
+ <div class="hd rv "><h2 data-zh="数据放在你自己那里。">Your data stays with you.</h2><p data-zh="用你自己的 WebDAV 或 iCloud 同步。设置同步密码后，备份在离开设备前就会加密。">Sync through your own WebDAV or iCloud. Set a sync password and backups are encrypted before they leave the device.</p></div>
+ <div class="tri"><div class="rv"><h3 data-zh="只传变化的部分">Only what changed</h3><p data-zh="已经是最新的文件直接跳过。">Files already up to date are skipped.</p></div><div class="rv"><h3 data-zh="先合并，再上传">Merge, then upload</h3><p data-zh="云端有了新内容，不会直接盖掉。">Newer remote changes are never simply overwritten.</p></div><div class="rv"><h3 data-zh="不对劲就停下">Stops when something’s off</h3><p data-zh="记录无故变少，上传会立即停止。">If records vanish without being deleted, the upload stops.</p></div></div>
+ <div class="hd rv second"><h2 data-zh="改一处，查一遍。">Every change gets checked.</h2></div>
+ <div class="nums rv"><div><b>14</b><span data-zh="条架构规则">architecture rules</span></div><div><b>80</b><span data-zh="个 Swift 单元测试文件">Swift unit-test files</span></div><div><b>8</b><span data-zh="个界面测试文件">UI-test files</span></div><div><b>103</b><span data-zh="项命令行测试">command-line tests</span></div></div>
+ <p class="open rv"><span data-zh="其中三条规则已开源为 swift-compat-lint，任何 Swift 项目都能用。">Three of the rules are open source as swift-compat-lint, for any Swift project.</span> <a href="https://github.com/gametrack-labs/gametrack-showcase#readme" data-zh="在 GitHub 查看 ›">See it on GitHub ›</a></p>
 </div></section>
 </main>
-<footer id="contact"><div class="in"><div class="c rv"><h2 data-zh="想进一步了解？">Take a closer look.</h2><p class="sub" data-zh="GameTrack 是独立开发项目，App 源码未公开，可以预约代码讲解。">GameTrack is an independent project. The app source is private; walkthroughs are available on request.</p><div class="btns"><a class="btn" href="mailto:humble@humblewang.top">humble@humblewang.top</a><a href="https://github.com/gametrack-labs/gametrack-showcase">GitHub ›</a></div></div>
- <p class="tiny" data-zh="界面截图来自实际运行的 App，内容为示例数据。需要 iOS 或 iPadOS 16.4 及以上版本，Mac 版基于 Catalyst。">Screens come from the running app with sample data; its interface is in Chinese. Requires iOS or iPadOS 16.4 or later, or a Mac through Catalyst.</p>
-</div></footer>
+<footer id="contact"><div class="in"><div class="rv"><h2 data-zh="想进一步了解？">Take a closer look.</h2><p class="lead" data-zh="GameTrack 是独立开发项目。App 源码没有公开，可以约时间讲解代码。">GameTrack is an independent project. The app’s source is private, and code walkthroughs are available on request.</p><div class="btns"><a class="btn" href="mailto:humble@humblewang.top">humble@humblewang.top</a><a href="https://github.com/gametrack-labs/gametrack-showcase">GitHub ›</a></div></div>
+ <p class="fine" data-zh="需要 iOS 或 iPadOS 16.4 及以上版本，Mac 版基于 Catalyst。App 界面为中文。网页上的小演示按 App 的规则重新制作，不是 App 本身。">Requires iOS or iPadOS 16.4 or later, or a Mac through Catalyst. The app’s interface is in Chinese. The demos on this page follow the app’s rules but are rebuilt for the web.</p></div></footer>
+<dialog id="box" aria-label="Screenshot" data-zh-label="截图"><button class="x" aria-label="Close" data-zh-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><div class="bx"><img alt=""></div></dialog>
 <script>
-const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;let zh=false;
-/* language */
-const say=$('.say p'),texts=$$('[data-zh]');texts.forEach(e=>e.dataset.en=e.innerHTML);
-function lang(l,save){
-  zh=l==='zh';document.documentElement.lang=zh?'zh-CN':'en';document.title=zh?'GameTrack：从计划到复习，一个 App':'GameTrack: the whole study day, in one app';
-  texts.forEach(e=>zh?e.textContent=e.dataset.zh:e.innerHTML=e.dataset.en);
-  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
-  const s=say.textContent,parts=zh?(window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('zh',{granularity:'word'}).segment(s)].map(x=>x.segment):[...s]).reduce((a,w)=>(/^[，。： ]$/.test(w)&&a.length?a[a.length-1]+=w:a.push(w),a),[]):s.split(/(?<= )/);say.innerHTML='';
-  parts.forEach(w=>{const x=document.createElement('span');x.textContent=w;say.append(x)});
-  if(save)try{localStorage.gtLang=l}catch{}
-  if(window.btns)label();move()}
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:860px)');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),wait=t=>new Promise(r=>setTimeout(r,still?0:t));
+let zh=false;const T=(z,e)=>zh?z:e;
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const svg=(tag,a={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)n.setAttribute(k,a[k]);return n};
+const paints=[];              // each demo redraws its own words when the language changes
+/* A demo plays by itself once, the first time it is seen, and stops for good when touched. */
+function demo(root,play){const s={mine:false};const own=()=>{s.mine=true};for(const e of ['pointerdown','keydown','focusin'])root.addEventListener(e,own,{capture:true});
+  if(play&&!still)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();if(!s.mine)play(s)}},{threshold:.45}).observe(root);return s}
+
+/* ---- plan ---- */
+{const FROM=18*60,TO=23*60,box=$('#ptl'),msg=$('#pmsg'),input=$('#pin');let items,ghost=null,uid=0;
+const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`,top=m=>`calc((${m} - ${FROM})/60*var(--h))`;
+const start=()=>[{id:++uid,z:'英语阅读',e:'English reading',at:18*60+30,len:45},{id:++uid,z:'闪卡复习',e:'Flashcards',at:21*60+30,len:30}];
+const name=i=>T(i.z,i.e),hit=(at,len,skip)=>items.find(i=>i.id!==skip&&at<i.at+i.len&&i.at<at+len);
+function slot(at,len){for(let d=0;d<=TO-FROM;d+=5)for(const t of [at+d,at-d])if(t>=FROM&&t+len<=TO&&!hit(t,len))return t;return null}
+function tell(html,...buttons){msg.innerHTML='';msg.append(el('span',{innerHTML:html}),...buttons)}
+const safe=s=>el('i',{textContent:s}).innerHTML;
+function draw(popId){box.innerHTML='';for(let h=18;h<=23;h++){const r=el('div',{className:'hr'},el('span',{textContent:h+':00'}));r.style.top=top(h*60);box.append(r)}
+  for(const i of ghost?[...items,ghost]:items){const b=el('button',{type:'button',className:'ev'+(i.mine?' new':'')+(i===ghost?' ghost':'')+(i.id===popId?' pop':'')},el('span',{textContent:name(i)}),el('small',{textContent:`${hm(i.at)}–${hm(i.at+i.len)}`}));
+    b.style.top=top(i.at);b.style.height=`calc(${i.len}/60*var(--h) - 2px)`;box.append(b);if(i!==ghost)drag(b,i)}}
+function drag(b,i){let y0,from,px;
+  const to=at=>{at=clamp(Math.round(at/5)*5,FROM,TO-i.len);i.at=at;b.style.top=top(at);b.lastChild.textContent=`${hm(at)}–${hm(at+i.len)}`;b.classList.toggle('bad',!!hit(at,i.len,i.id))};
+  const drop=()=>{const c=hit(i.at,i.len,i.id);if(c){tell(T(`${hm(i.at)} 有「${safe(name(c))}」了，放回原处。`,`${safe(name(c))} is already there, so it went back.`));i.at=from}else if(i.at!==from)tell(T(`<b>${safe(name(i))}</b> 改到 ${hm(i.at)}。`,`<b>${safe(name(i))}</b> moved to ${hm(i.at)}.`))};
+  b.onpointerdown=e=>{if(e.button)return;ghost=null;$('.ghost',box)?.remove();y0=e.clientY;from=i.at;px=box.clientHeight/(TO-FROM);b.setPointerCapture(e.pointerId);b.classList.add('drag')};
+  b.onpointermove=e=>{if(y0!=null)to(from+(e.clientY-y0)/px)};
+  b.onpointerup=b.onpointercancel=()=>{if(y0==null)return;y0=null;drop();b.classList.remove('drag','bad');to(i.at)};
+  b.onkeydown=e=>{const d={ArrowUp:-5,ArrowDown:5}[e.key];if(d){e.preventDefault();from=i.at;to(i.at+d);if(hit(i.at,i.len,i.id)){drop();to(i.at)}}}}
+/* small parser for this page: "今晚 8 点半高数 45 分钟", "calculus at 8:30 for 45 min" */
+function parse(raw){let s=' '+raw.trim()+' ';const cn={零:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,十一:11,半:.5},num=x=>x in cn?cn[x]:+x;let len=45,at=null,m;
+  const cut=r=>{m=s.match(r);if(m)s=s.replace(m[0],' ');return m};
+  if(cut(/(\d+(?:\.\d+)?|半|一|两|二|三)\s*个?(小时|hours?\b|hrs?\b|h\b)(半)?/i))len=(num(m[1])+(m[3]?.5:0))*60;else if(cut(/(\d+)\s*(分钟|分|minutes?\b|mins?\b|m\b)/i))len=+m[1];
+  if(cut(/(\d{1,2}|十一|[一二两三四五六七八九十])\s*点\s*(半|一刻|\d{1,2}\s*分?)?/))at=num(m[1])*60+(m[2]?m[2]==='半'?30:m[2]==='一刻'?15:parseInt(m[2]):0);
+  else if(cut(/\b(\d{1,2})[:：](\d{2})\s*(pm|am)?/i)||cut(/\bat\s+(\d{1,2})()\s*(pm|am)?\b/i)||cut(/\b(\d{1,2})()\s*(pm)\b/i))at=+m[1]*60+(+m[2]||0);
+  if(at!=null&&at<12*60)at+=12*60;
+  const title=s.replace(/今天|今晚|晚上|下午|傍晚|\btonight\b|\btoday\b|\bat\b|\bfor\b|\bpm\b/gi,' ').replace(/[，。,、]/g,' ').replace(/\s+/g,' ').trim();
+  return{title,at,len:Math.round(clamp(len,15,180)/5)*5}}
+function add(raw){ghost=null;const p=parse(raw);if(!p.title)return tell(T('还差要做的事，比如「8 点高数 45 分钟」。','What is it? Try “calculus at 8 for 45 min”.')),false;
+  const make=at=>({id:++uid,z:p.title,e:p.title,at,len:p.len,mine:true});
+  if(p.at==null)p.at=slot(19*60+15,p.len)??FROM;p.at=Math.round(p.at/5)*5;
+  if(p.at<FROM||p.at+p.len>TO)return tell(T('这个小演示只画了 18:00 到 23:00。','This demo only covers 18:00 to 23:00.')),draw(),false;
+  const c=hit(p.at,p.len);if(!c){const n=make(p.at);items.push(n);draw(n.id);tell(T(`<b>${safe(p.title)}</b>，${hm(p.at)} 开始，${p.len} 分钟。可以上下拖。`,`<b>${safe(p.title)}</b> at ${hm(p.at)} for ${p.len} minutes. Drag it to move it.`));return true}
+  const free=slot(p.at,p.len);if(free==null){draw();tell(T('今晚排不下了。','Tonight is full.'),el('button',{type:'button',className:'pill',textContent:T('清空重来','Start over'),onclick:reset}));return false}
+  ghost=make(free);draw();tell(T(`${hm(p.at)} 和「${safe(name(c))}」撞了。`,`${hm(p.at)} clashes with ${safe(name(c))}.`),
+    el('button',{type:'button',className:'pill pri',textContent:T(`放到 ${hm(free)}`,`Use ${hm(free)}`),onclick:()=>{const n=ghost;if(!n)return;ghost=null;items.push(n);draw(n.id);tell(T(`<b>${safe(p.title)}</b> 放到 ${hm(free)} 了。`,`<b>${safe(p.title)}</b> is set for ${hm(free)}.`))}}),
+    el('button',{type:'button',className:'pill',textContent:T('算了','Never mind'),onclick:()=>{ghost=null;draw();tell(T('没有改动。','Nothing changed.'))}}));return true}
+function reset(){items=start();ghost=null;input.value='';draw();tell(T('点一句现成的，或者自己写。','Pick one, or write your own.'))}
+const tries=()=>T(['今晚 8 点高数 45 分钟','7 点跑步 40 分钟','9 点半背单词 20 分钟'],['Calculus tonight at 8 for 45 min','Run at 7 for 40 min','Vocabulary at 9:10 for 20 min']);
+$('#pform').onsubmit=e=>{e.preventDefault();if(add(input.value)){input.value='';if(phone.matches)input.blur()}};
+paints.push(()=>{const c=$('#pchips');c.innerHTML='';tries().forEach(x=>c.append(el('button',{type:'button',textContent:x,onclick:()=>add(x)})));input.placeholder=T('例如：今晚 8 点高数 45 分钟','e.g. calculus tonight at 8 for 45 min');reset()});
+demo($('#dplan'),async s=>{const x=tries()[0];for(let i=1;i<=x.length;i++){if(s.mine){if(input.value===x.slice(0,i-1))input.value='';return}input.value=x.slice(0,i);await wait(zh?95:48)}await wait(420);if(!s.mine){add(x);input.value=''}})}
+
+/* ---- read ---- */
+{const page=$('#rpage'),msg=$('#rmsg'),bar=$('#rtools');let tool='fold',undo=[],stroke=null;
+const TEXT=()=>T(['当网络中的分组太多，路由器来不及转发，时延会急剧上升，甚至丢包。TCP 让每个发送方根据网络状况调整速率。','慢开始：连接刚建立时，拥塞窗口从一个 MSS 开始。每经过一个往返时间，窗口翻倍。','拥塞避免：窗口到达门限后，改为每个往返时间只加 1，慢慢试探网络还能装多少。','快重传：连续收到三个重复确认，就立刻重传，不必等到超时。'],
+ ['When too many packets crowd the network, routers fall behind, delay climbs and packets are lost. TCP has each sender adjust its own rate.','Slow start: a new connection begins with a window of one segment. The window doubles every round trip.','Congestion avoidance: past the threshold, the window grows by one segment per round trip, testing how much more fits.','Fast retransmit: three duplicate acknowledgements trigger a resend at once, without waiting for the timer.']);
+const icons={fold:'M4 6h16M4 18h16M8 12h8M12 2v2M12 20v2',space:'M4 5h16M4 19h16M12 9v6M9 12h6',mark:'M4 20h16M7 15l8-10 4 3-8 10-5 1z',pen:'M4 20l1.2-4.6L16.5 4.1a1.8 1.8 0 0 1 2.6 0l.8.8a1.8 1.8 0 0 1 0 2.6L8.6 18.8z',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3'};
+const labels=()=>({fold:T('折叠','Fold'),space:T('留白','Space'),mark:T('荧光笔','Marker'),pen:T('钢笔','Pen'),undo:T('撤销','Undo')});
+const tips=()=>({fold:T('点一段，把它折起来。再点一下展开。','Tap a paragraph to fold it. Tap again to open it.'),space:T('点「加空白」，在两段中间撑开一块。','Tap “Add space” to open blank paper between paragraphs.'),mark:T('在字上划一下。','Draw across the words.'),pen:T('用手指、鼠标或 Pencil 随便写。','Write with a finger, a mouse or a Pencil.')});
+function set(k){tool=k;page.className='page '+(k==='mark'||k==='pen'?'pen':k);$$('button',bar).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));msg.textContent=tips()[k]}
+const push=f=>{undo.push(f);$('[data-k=undo]',bar).disabled=false};
+const block=(cls,...k)=>{const b=el('div',{className:'blk '+cls},...k);b.append(svg('svg',{class:'ink'}));return b};
+function blank(before){const b=block('bl');before.after(b);push(()=>b.remove());return b}
+function fold(b){const go=()=>{const s=b.classList.toggle('shut');b.setAttribute('aria-expanded',!s)};go();push(go)}
+function gap(){const g=el('button',{type:'button',className:'gap',textContent:T('加空白','Add space')});g.onclick=()=>blank(g);return g}
+function build(){page.innerHTML='';undo=[];bar.innerHTML='';for(const k in icons){const b=el('button',{type:'button'});b.dataset.k=k;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>${labels()[k]}`;b.onclick=k==='undo'?()=>{undo.pop()?.();b.disabled=!undo.length}:()=>set(k);bar.append(b)}
+  $('[data-k=undo]',bar).disabled=true;page.append(block('t',el('h3',{textContent:T('5.3 拥塞控制','5.3 Congestion control')})));
+  TEXT().forEach((x,i)=>{const b=block('p',el('div',{},el('p',{textContent:x})),el('span',{className:'bar',textContent:T('已折叠','Folded')}));b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-expanded','true');
+    b.onclick=()=>{if(tool==='fold'||b.classList.contains('shut'))fold(b)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fold(b)}};page.append(b);if(i<3)page.append(gap())});set('fold')}
+/* one filled outline per stroke: width follows pressure, or speed when there is none */
+function ribbon(p){if(p.length<2){const a=p[0];return`M${a.x-a.r} ${a.y}a${a.r} ${a.r} 0 1 0 ${2*a.r} 0a${a.r} ${a.r} 0 1 0 ${-2*a.r} 0z`}
+  const L=[],R=[];p.forEach((a,i)=>{const b=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)],dx=c.x-b.x,dy=c.y-b.y,d=Math.hypot(dx,dy)||1,nx=-dy/d*a.r,ny=dx/d*a.r;L.push([a.x+nx,a.y+ny]);R.unshift([a.x-nx,a.y-ny])});
+  const curve=q=>q.slice(1).map((c,i)=>{const b=q[i];return`Q${b[0].toFixed(1)} ${b[1].toFixed(1)} ${((b[0]+c[0])/2).toFixed(1)} ${((b[1]+c[1])/2).toFixed(1)}`}).join('')+`L${q.at(-1)[0].toFixed(1)} ${q.at(-1)[1].toFixed(1)}`,e=p.at(-1),s=p[0];
+  return`M${L[0].map(v=>v.toFixed(1))}${curve(L)}A${e.r} ${e.r} 0 0 0 ${R[0].map(v=>v.toFixed(1))}${curve(R)}A${s.r} ${s.r} 0 0 0 ${L[0].map(v=>v.toFixed(1))}z`}
+function begin(b,kind){const path=svg('path',{class:kind==='mark'?'hl':'pn'});$('.ink',b).append(path);const o={b,kind,path,p:[]};push(()=>path.remove());return o}
+function extend(o,x,y,time,press){const l=o.p.at(-1);if(l){const d=Math.hypot(x-l.x,y-l.y);if(d<1.4)return;const v=d/Math.max(1,time-l.t),want=press?0.8+press*2.6:clamp(2.5-v*.75,1,2.5);x=l.x+(x-l.x)*.72;y=l.y+(y-l.y)*.72;o.p.push({x,y,t:time,r:l.r+(want-l.r)*.3})}else o.p.push({x,y,t:time,r:press?0.8+press*2.6:1.6});
+  o.path.setAttribute('d',o.kind==='mark'?'M'+(o.p.length<2?[o.p[0],{x:o.p[0].x+.1,y:o.p[0].y}]:o.p).map(a=>`${a.x.toFixed(1)} ${a.y.toFixed(1)}`).join('L'):ribbon(o.p))}
+const near=y=>$$('.blk:not(.shut)',page).reduce((a,b)=>{const f=n=>{const r=n.getBoundingClientRect();return y<r.top?r.top-y:y>r.bottom?y-r.bottom:0};return f(b)<f(a)?b:a});
+page.onpointerdown=e=>{if((tool!=='pen'&&tool!=='mark')||e.button||stroke||e.target.closest('.shut'))return;e.preventDefault();stroke=begin(near(e.clientY),tool);stroke.id=e.pointerId;page.setPointerCapture(e.pointerId);point(e)};
+function point(e){const r=stroke.b.getBoundingClientRect();extend(stroke,e.clientX-r.left,e.clientY-r.top,e.timeStamp,e.pointerType==='pen'?e.pressure:0)}
+page.onpointermove=e=>{if(stroke&&e.pointerId===stroke.id)for(const c of e.getCoalescedEvents?.()??[e])point(c.clientX||c.clientY?c:e)};page.onpointerup=page.onpointercancel=e=>{if(stroke?.id===e.pointerId)stroke=null};
+paints.push(build);
+demo($('#dread'),async s=>{await wait(500);if(s.mine)return;const g=$$('.gap',page)[1],b=blank(g);await wait(620);const w=b.clientWidth,k=Math.min(1,w/460);
+  const run=async(kind,pts)=>{if(s.mine)return;const o=begin(b,kind);let t=0;for(const[x,y]of pts){if(s.mine)return;extend(o,x*k+(w-460*k)/2,y,t+=16,0);await wait(11)}},line=(a,c,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(c[0]-a[0])*i/n,a[1]+(c[1]-a[1])*i/n+Math.sin(i*.9)*.5]);
+  /* the window over time: doubling, then a straight climb */
+  await run('pen',line([60,12],[60,106],18));await run('pen',line([60,106],[410,106],34));
+  await run('pen',[...Array.from({length:22},(_,i)=>[72+i*5.4,101-Math.pow(2,i/3.9)*1.02]),...Array.from({length:30},(_,i)=>[190+i*6.6,57-i*1.25])]);
+  if(!s.mine)msg.textContent=T('翻倍，然后一点点加。换成钢笔，你来写。','It doubles, then climbs slowly. Pick the pen and take over.')})}
+
+/* ---- practise ---- */
+{const O=[{v:7,z:'对。32 KB 除以 64 B 是 512 行，再除以 4 路，得 128 组，要 7 位。',e:'Right. 32 KB over 64 B is 512 lines; divided by 4 ways, 128 sets, so 7 bits.'},{v:9,z:'这是 512 行的位数，忘了再除以 4 路。错因：漏了路数。',e:'That numbers all 512 lines. You still need to divide by 4 ways. Cause: missed the ways.'},{v:5,z:'路数多除了一次。512 行除以 4 路是 128 组。错因：重复计算。',e:'You divided by the ways twice. 512 lines over 4 ways is 128 sets. Cause: counted twice.'},{v:15,z:'这是整个数据区的地址位数，包含了 6 位块内偏移和 2 位路号。错因：没分清地址字段。',e:'That covers the whole 32 KB, including 6 offset bits and 2 for the way. Cause: mixed-up address fields.'}];
+let order=[0,1,2,3],pick=null;const box=$('#qopts'),btn={};
+O.forEach((o,i)=>{const b=el('button',{type:'button'},el('em'),el('span'));b.onclick=()=>{pick=i;draw()};btn[i]=b});
+function draw(){order.forEach((i,n)=>{const b=btn[i];b.firstChild.textContent='ABCD'[n];b.lastChild.textContent=O[i].v+T(' 位',' bits');b.className=pick===i?(i?'no':'yes'):'';if(box.children[n]!==b)box.insertBefore(b,box.children[n]||null)});
+  $('#qmsg').innerHTML=pick==null?T('选一个答案。','Pick an answer.'):T(O[pick].z,O[pick].e)}
+function shuffle(){const was=order.map(i=>btn[i].getBoundingClientRect().top),old=[...order];do order=order.map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);while(order.some((i,n)=>i===old[n]));pick=null;draw();
+  if(!still)old.forEach((i,n)=>{const d=was[n]-btn[i].getBoundingClientRect().top;btn[i].animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.28,.11,.32,1)'})});$('#qmsg').textContent=T('选项换了位置，再做一次。','The options moved. Try again.')}
+$('#qagain').onclick=shuffle;paints.push(()=>{$('#qtext').textContent=T('主存地址 32 位，Cache 采用 4 路组相联，数据区 32 KB，块大小 64 B。组号字段占多少位？','A 4-way set-associative cache holds 32 KB of data in 64 B blocks, with 32-bit addresses. How many bits is the set index?');$('#qagain').textContent=T('换个顺序再做','Shuffle and retry');draw()})}
+
+/* cognitive profile: same thresholds as GTCognitiveEngine in the app */
+{let log=[];const acts=[['w','又错了','Missed it'],['r','做对了','Got it'],['','没碰到','Not today']];
+function state(){let s='none',mist=[],clean=[],relapsed=false;log.forEach((x,d)=>{if(x==='w'){mist=[...mist.filter(m=>d-m<=14),d];if(s==='none'||s==='watch')s=mist.length>=3?'active':'watch';else{relapsed=s!=='active';s='active'}clean=[]}
+   else if(x==='r'&&!['none','watch'].includes(s)){clean.push(d);const n=clean.length,span=d-clean[0]+1;if(s==='active'&&n>=3&&span>=3)s='better';else if(s==='better'&&n>=6&&span>=7)s='fixed';relapsed=false}
+   if(s==='watch'&&d-mist.at(-1)>14)s='none'});return{s,mist:mist.filter(m=>log.length-1-m<=14).length,n:clean.length,span:clean.length?clean.at(-1)-clean[0]+1:0,relapsed}}
+function draw(){const c=state(),say={none:[T('没有记录','Nothing noted'),T('还没有出现过这类错误。','This kind of error hasn’t shown up.')],watch:[T('观察中','Watching'),T(`出现 ${c.mist} 次，还不下结论。`,`Seen ${c.mist===1?'once':c.mist===2?'twice':c.mist+' times'}. Too early to say.`)],
+   active:[T('活跃','Active'),c.relapsed?T('又出现了，重新开始验证。','It came back, so the count starts again.'):c.n?T(`做对 ${c.n} 次，满 3 次就算改善中。`,`Right ${c.n===1?'once':'twice'} so far. Three makes it improving.`):T('进入认知档案，之后讲题会留意这一点。','Now in your profile. Explanations will watch for it.')],
+   better:[T('改善中','Improving'),T(`跨 ${c.span} 天做对 ${c.n} 次。满 6 次、跨 7 天就算改善。`,`Right ${c.n} times over ${c.span} days. Six over seven days settles it.`)],fixed:[T('已改善','Improved'),T(`跨 ${c.span} 天做对 ${c.n} 次，没有再犯。`,`Right ${c.n} times over ${c.span} days, with no repeat.`)]}[c.s];
+  $('#cstat').innerHTML=`<b>${say[0]}</b><span>${say[1]}</span>`;const d=$('#cdays'),last=log.slice(-14);d.innerHTML='';for(let i=0;i<14;i++)d.append(el('i',{className:last[i-(14-last.length)]||''}))}
+function add(x){log.push(x);if(log.length>60)log=log.slice(-60);draw()}
+paints.push(()=>{const a=$('#cacts');a.innerHTML='';acts.forEach(([k,z,e])=>{const b=el('button',{type:'button',className:'pill dot',textContent:T(z,e),onclick:()=>add(k)});b.style.setProperty('--k',{w:'#1d1d1f',r:'#0071e3','':'#c7c7cc'}[k]);a.append(b)});draw()});
+demo($('#dcog'),async s=>{for(const x of ['w','','w','','','w']){await wait(560);if(s.mine)return;add(x)}})}
+
+/* ---- remember: FSRS-6, ported line by line from FSRS6.swift ---- */
+{const w=[.212,1.2931,2.3065,8.2956,6.4133,.8334,3.0194,.001,1.8722,.1666,.796,1.4835,.0614,.2629,1.6483,.6014,1.8729,.5425,.0912,.0658,.1542],decay=-w[20],factor=Math.exp(Math.log(.9)/decay)-1;
+const recall=(t,s)=>Math.pow(1+factor*t/s,decay),gapFor=s=>Math.max(1,Math.round(s/factor*(Math.pow(.9,1/decay)-1))),d0=r=>w[4]-Math.exp(w[5]*(r-1))+1;
+function next(c,r,days){if(!c)return{s:w[r-1],d:clamp(d0(r),1,10)};const R=recall(days,c.s);let s;if(r===1)s=Math.min(w[11]*Math.pow(c.d,-w[12])*(Math.pow(c.s+1,w[13])-1)*Math.exp((1-R)*w[14]),c.s/Math.exp(w[17]*w[18]));else s=c.s*(Math.exp(w[8])*(11-c.d)*Math.pow(c.s,-w[9])*(Math.exp((1-R)*w[10])-1)*(r===2?w[15]:1)*(r===4?w[16]:1)+1);
+  const m=c.d+(10-c.d)*(-w[6]*(r-3))/9;return{s:clamp(s,.001,36500),d:clamp(w[7]*(d0(4)-m)+m,1,10)}}
+let hist,view=0,raf;const chart=$('#fchart'),names=()=>T(['忘记','困难','良好','简单'],['Again','Hard','Good','Easy']);
+const long=n=>n<60?T(`${n} 天`,`${n} day${n===1?'':'s'}`):n<365?T(`${(n/30).toFixed(1).replace('.0','')} 个月`,`${(n/30).toFixed(1).replace('.0','')} months`):T(`${(n/365).toFixed(1).replace('.0','')} 年`,`${(n/365).toFixed(1).replace('.0','')} years`);
+const start=()=>{const m=next(null,3);hist=[{day:0,m,gap:gapFor(m.s)}]};
+function rate(r){const l=hist.at(-1),m=next(l.m,r,l.gap),day=l.day+l.gap;hist.push({day,m,gap:gapFor(m.s)});if(hist.length>9){hist=hist.slice(-9);const b=hist[0].day;hist.forEach(h=>h.day-=b);view=0}draw()}
+function draw(){const l=hist.at(-1);$('#flab').textContent=hist.length>1?T(`第 ${hist.length} 次之后，再过`,`After review ${hist.length}, come back in`):T('刚学会，下次复习在','Just learned. Next review in');$('#fnext').textContent=long(l.gap)+T(l.gap<1e9&&hist.length===1?'后':'','');
+  const box=$('#frates');box.innerHTML='';names().forEach((n,i)=>box.append(el('button',{type:'button',onclick:()=>rate(i+1)},n,el('small',{textContent:'+'+long(gapFor(next(l.m,i+1,l.gap).s))}))));
+  const goal=(l.day+l.gap)*1.04;cancelAnimationFrame(raf);const from=view||goal,t0=performance.now();(function f(){const p=still?1:clamp((performance.now()-t0)/650),e=1-Math.pow(1-p,3);view=from+(goal-from)*e;paint(e);if(p<1)raf=requestAnimationFrame(f)})()}
+function paint(prog){const W=chart.clientWidth||600,H=chart.clientHeight||280,L=44,B=26,lo=.84,X=d=>L+d/view*(W-L-8),Y=r=>12+(1-r)/(1-lo)*(H-B-12);chart.setAttribute('viewBox',`0 0 ${W} ${H}`);chart.innerHTML='';
+  for(const r of [1,.95,.9,.85]){chart.append(svg('line',{class:'a',x1:L,x2:W,y1:Y(r),y2:Y(r),...(r===.9?{style:'stroke:#86868b;stroke-dasharray:4 5'}:{})}));const t=svg('text',{x:0,y:Y(r)+4});t.textContent=Math.round(r*100)+'%';chart.append(t)}
+  hist.forEach((h,i)=>{const last=i===hist.length-1,span=h.gap*(last?prog:1);let d='';for(let k=0;k<=40;k++){const t=span*k/40;d+=(k?'L':'M')+X(h.day+t).toFixed(1)+' '+Y(recall(t,h.m.s)).toFixed(1)}if(!last)d+='L'+X(hist[i+1].day).toFixed(1)+' '+Y(1).toFixed(1);chart.append(svg('path',{class:last?'n':'l',d}));});
+  hist.forEach(h=>chart.append(svg('circle',{cx:X(h.day),cy:Y(1),r:6})));const l=hist.at(-1),a=svg('text',{x:L,y:H-3});a.textContent=T('第 0 天','Day 0');chart.append(a);const b=svg('text',{x:Math.min(W-2,X(l.day+l.gap)),y:H-3,'text-anchor':'end'});b.textContent=T(`第 ${l.day+l.gap} 天`,`Day ${l.day+l.gap}`);if(X(l.day+l.gap)>L+110)chart.append(b)}
+start();$('#freset').onclick=()=>{start();view=0;draw()};paints.push(()=>{$('#freset').textContent=T('从头来','Start over');view=0;draw()});let W0=0;addEventListener('resize',()=>{if(chart.clientWidth!==W0){W0=chart.clientWidth;paint(1)}});
+demo($('#dfsrs'),async s=>{for(const r of [3,3,1,3]){await wait(1150);if(s.mine)return;rate(r)}})}
+
+/* ---- ask: LRU over four addresses that are 16 KiB apart ---- */
+{const addr=k=>'0x'+(0x0940+k*0x4000).toString(16).toUpperCase().padStart(5,'0'),trace='ABABCABADBABACDABABA';let ways=1,lru=[],slots=[],n=0,hits=0,step=0,auto=false,run=0;
+const W=[[1,'直接映射','Direct'],[2,'2 路','2-way'],[4,'4 路','4-way']];
+function clear(){lru=[];slots=[];n=hits=step=0;draw();say(T('四个地址落在同一组。先读 A，再读 B，看看会怎样。','All four map to the same set. Read A, then B, and watch.'))}
+const say=x=>$('#cmsg').innerHTML=x;
+function draw(on,kind){$('#crate').textContent=n?Math.round(hits/n*100)+'%':'–';$('#ccnt').textContent=n?T(`${n} 次读取，命中 ${hits} 次`,`${hits} hit${hits===1?'':'s'} in ${n} read${n===1?'':'s'}`):T('命中率','hit rate');
+  const b=$('#cset');b.innerHTML='';for(let i=0;i<4;i++)b.append(el('div',{className:(i>=ways?'off':'')+(i===on?' '+kind:''),textContent:i<ways?slots[i]||'':''}));$$('#cways button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.w===ways))}
+function read(k){const hit=slots.includes(k);let i,out;if(hit)i=slots.indexOf(k);else if(slots.length<ways){i=slots.length;slots.push(k)}else{out=lru.shift();i=slots.indexOf(out);slots[i]=k}lru=lru.filter(x=>x!==k);lru.push(k);n++;hits+=hit;draw(i,hit?'hit':'miss');
+  say(hit?T(`<b>${k} 命中</b>，直接取到。`,`<b>${k} hits.</b> It’s already here.`):out?T(`<b>${k} 未命中</b>，把最久没用的 ${out} 挤了出去。`,`<b>${k} misses</b> and pushes out ${out}, the least recently used.`):T(`<b>${k} 未命中</b>，放进空位。`,`<b>${k} misses</b> and takes an empty slot.`))}
+async function play(s){const me=++run;auto=true;label();for(;step<20&&me===run&&!(s&&s.mine);step++){const k=trace[step],b=$$('#creads button')['ABCD'.indexOf(k)];read(k);b.classList.add('now');await wait(420);b.classList.remove('now')}if(me===run){auto=false;if(step>=20)step=0;label()}}
+function halt(){run++;auto=false;label()}
+function label(){const a=$('#cact2');a.innerHTML='';a.append(el('button',{type:'button',className:'pill',textContent:auto?T('暂停','Pause'):T('自动读 20 次','Read 20 for me'),onclick:()=>{if(auto)halt();else{clear();play()}}}))}
+paints.push(()=>{run++;auto=false;const a=$('#cways');a.innerHTML='';W.forEach(([v,z,e])=>{const b=el('button',{type:'button',textContent:T(z,e),onclick:()=>{const was=n;halt();ways=v;clear();if(was)play()}});b.dataset.w=v;a.append(b)});
+  const r=$('#creads');r.innerHTML='';[...'ABCD'].forEach((k,i)=>r.append(el('button',{type:'button',ariaLabel:T('读取 ','Read ')+k,onclick:()=>{if(auto){halt();clear()}read(k)}},k,el('small',{textContent:addr(i)}))));clear();label()});
+demo($('#dcache'),s=>play(s))}
+
+/* ---- unwind: 7.5 s to fill, 2.5 s to fall back, as in GTImpulseMath ---- */
+{const orb=$('#orb'),gate=$('#dgate');let p=0,hold=false,last=0,done='',raf=0;
+function words(){let a,b;if(done==='out')a=T('漂亮！','Nice!'),b=T('这局没有开始','You didn’t start');else if(done==='in')a=T('去玩吧','Enjoy'),b=done2;else if(p>=1)a=T('行吧，玩多久？','Fine. How long?'),b='';else if(!hold&&p>0)a=T('喂，别松手','Don’t let go'),b=T('松手会慢慢退回去','It’s slipping back');else if(hold){const t=p*7.5;a=t<3?T('吸——','In…'):t<4.5?T('憋住','Hold'):T('呼——','Out…');b=T(`还有 ${Math.ceil(7.5*(1-p))} 秒`,`${Math.ceil(7.5*(1-p))} seconds left`)}else a=T('按住这里','Press and hold'),b=T('先喘口气','Take a breath');$('#ot').textContent=a;$('#oh').textContent=b}
+let done2='';function acts(){const a=$('#oacts');a.innerHTML='';if(done)a.append(el('button',{type:'button',className:'pill',textContent:T('再试一次','Try again'),onclick:()=>{done='';p=0;paint();acts()}}));else if(p>=1){for(const m of [15,30,60])a.append(el('button',{type:'button',className:'pill',textContent:T(`${m} 分钟`,`${m} min`),onclick:()=>{done='in';done2=T(`${m} 分钟后见`,`See you in ${m} minutes`);paint();acts()}}));a.append(el('button',{type:'button',className:'pill pri',textContent:T('算了，不玩了','Actually, no'),onclick:()=>{done='out';paint();acts()}}))}}
+function paint(){const t=p*7.5,ease=x=>.5-.5*Math.cos(clamp(x)*Math.PI),s=p>=1?.86:t<3?.72+.28*ease(t/3):t<4.5?1:1-.22*ease((t-4.5)/3);orb.style.setProperty('--s',s);orb.style.setProperty('--p',p);$('#oring').style.strokeDashoffset=1-p;$('#oring').style.opacity=p?1:0;words()}
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;p=hold?Math.min(1,p+dt/7.5):Math.max(0,p-dt/2.5);if(p>=1){hold=false;navigator.vibrate?.(30);paint();acts();raf=0;return}paint();raf=p>0||hold?requestAnimationFrame(tick):0}
+function press(v){if(done||p>=1)return;hold=v;if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+orb.onpointerdown=e=>{if(e.button)return;orb.setPointerCapture(e.pointerId);press(true)};orb.onpointerup=orb.onpointercancel=()=>press(false);orb.oncontextmenu=e=>e.preventDefault();orb.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press(true)}};orb.onkeyup=orb.onblur=()=>press(false);
+paints.push(()=>{paint();acts()})}
+
+/* ---- screens ---- */
+{const S=[["today", "知道你一天能做多少。", "A plan that knows your limit.", "到期复习、今日任务和建议都在一页。排得太满，它会提议把哪几件往后移。", "Due reviews, today’s tasks and suggestions share one page. When the list outgrows the day, it offers to move something.", 0.05], ["day", "时间和项目，并排看。", "Time and projects, side by side.", "把项目里的一步拖进时间轴，就排好了。", "Drag a step from the project panel onto the timeline.", 0.95], ["week", "这一周花在哪，一眼看清。", "See where the week went.", "计划和实际学习，放在同一张周历里对照。", "What you planned and what you did share one grid.", 0.35], ["wb", "先想清楚，再排时间。", "Think first. Schedule later.", "步骤分进画框，手写几笔，想好了再放进日历。", "Sort steps into frames, sketch, then place them on the calendar.", 0.35], ["shelf", "每本书，都停在你读到的那页。", "Every book, open at your page.", "复盘、数学、考公各有书架，进度互不影响。", "Review, mathematics and civil-service shelves each keep their own progress.", 0], ["sprintq", "只有十五分钟，也够练一轮。", "Fifteen minutes is enough.", "高危错题和到期闪卡混在一起，右边就是草稿纸。", "Risky mistakes and due cards in one queue, with scratch paper beside them.", 0.03], ["revq", "先挑薄弱的练。", "Start with the weak spots.", "按课程、知识点、错因或状态筛一遍，再开始。", "Filter by course, topic, cause or status before you begin.", 0.4], ["math", "数学有自己的空间。", "A room of its own for maths.", "章节笔记、知识点、错题和套卷放在一起，公式排得清楚。", "Chapter notes, topics, questions and papers, with formulas set properly.", 0.5], ["board", "把知识连成一张图。", "Draw how it fits together.", "卡片和关系连线铺在画布上，答案先遮住，想看再揭开。", "Cards and labelled links on an open canvas, with answers covered until you want them.", 0.15], ["civil", "考公，单独一本。", "A separate notebook for the civil-service exam.", "行测分模块、申论材料和专项训练，不和考研混在一起。", "Aptitude modules, essay material and drills, kept apart from everything else.", 0.45], ["butler", "它来整理，你来决定。", "It tidies up. You decide.", "补错因、串考点、合并重复卡片。每处改动都有前后对照，都能撤回。", "It fills in causes, links topics and merges duplicates. Every change shows before and after, and can be undone.", 0]],tabs=$$('.tabs button'),img=$('#simg'),pan=$('#span');let at=0;
+function words(){$('#sh').textContent=T(S[at][1],S[at][2]);$('#sp').textContent=T(S[at][3],S[at][4])}
+function show(i,focus){at=i;tabs.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});const b=tabs[i],bar=b.parentElement;bar.scrollTo({left:b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,behavior:still?'auto':'smooth'});if(focus)b.focus({preventScroll:true});words();
+  const src=`assets/${S[i][0]}.webp`;img.classList.add('sw');const n=new Image;n.onload=n.onerror=()=>{if(at!==i)return;img.src=src;img.classList.remove('sw');pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)*S[i][5]};n.src=src;$('#sbtn').dataset.full=S[i][0]}
+tabs.forEach((b,i)=>{b.onclick=()=>show(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();show((i+d+tabs.length)%tabs.length,true)}}});
+const seg=$$('#sseg button');function device(d){$('#pad').hidden=d!=='pad';$('#phones').hidden=d==='pad';seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d))}seg.forEach(b=>b.onclick=()=>device(b.dataset.d));
+$('#sbtn').dataset.full=S[0][0];tabs.forEach((b,k)=>b.setAttribute('aria-selected',!k));device(phone.matches?'phone':'pad');new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();show(0)}},{rootMargin:'700px'}).observe($('#screens'));paints.push(words)}
+/* enlarge any screenshot */
+{const box=$('#box'),im=$('img',box);document.addEventListener('click',e=>{const b=e.target.closest('[data-full]');if(!b)return;const n=b.dataset.full;im.src=`assets/${n}.webp`;im.alt=b.getAttribute('aria-label')||'';$('.bx',box).classList.toggle('wide',!b.classList.contains('phone'));box.showModal();const bx=$('.bx',box);im.decode().catch(()=>{}).then(()=>{bx.scrollLeft=(bx.scrollWidth-bx.clientWidth)*(b.id==='sbtn'?$('#span').scrollLeft/Math.max(1,$('#span').scrollWidth-$('#span').clientWidth):n==='pdf'?1:0)});document.documentElement.style.overflow='hidden'});
+box.onclick=e=>{if(e.target!==im||!$('.bx',box).classList.contains('wide'))box.close()};box.onclose=()=>document.documentElement.style.overflow=''}
+
+/* ---- agents ---- */
+{const C=[['预演一个任务','Rehearse a task','gt tasks create --name 高等数学 --date tomorrow --start-time 20:00 --duration 45 --dry-run --json',`{
+  "dry_run": true,
+  "action": "would_create",
+  "task": {
+    "name": "高等数学",
+    "plannedStartDate": "2026-12-24T12:00:00.000Z",
+    "estimatedMinutes": 45,
+    "isCompleted": false
+  }
+}`,0,'没有写入任何内容，只告诉 Agent 会发生什么。','Nothing was written. The agent only learns what would happen.'],
+['时间撞了','A time clash','gt tasks create --name 英语阅读 --date tomorrow --start-time 20:30 --duration 30 --json',`{
+  "ok": false,
+  "error": {
+    "code": "PlanValidationError",
+    "exit_code": 2,
+    "message": "Schedule conflict with existing item(s): 高等数学"
+  }
+}`,2,'20:00 的高等数学还没结束，所以拒绝写入。','Mathematics at 20:00 isn’t over yet, so the write is refused.'],
+['看学习概况','Get an overview','gt explore overview --json',`{
+  "schema_version": "gametrack.explore.overview.v1",
+  "counts": {
+    "due_cards": 1,
+    "wrong_questions": 5,
+    "study_minutes_in_window": 60.0,
+    "pending_short_tasks": 3
+  },
+  "top_weak_tags": [
+    { "tag": "页面置换", "wrong_count": 2 }
+  ]
+}`,0,'最近 14 天的概况，只读。','The last 14 days, read-only.'],
+['练一道题','Practise a question','gt civil answer theory-6dafafa8 B',`GameTrack 原创训练，非官方真题
+答对了。你选了 B，正确选项为 B. 创新
+抓住“动力”。创新解决发展动力问题，协调侧重发展
+不平衡，共享侧重社会公平正义。`,0,'离线可用，也不会写进学习记录。','Works offline and leaves the study record alone.']];
+const out=$('#aout'),bar=$('#acmds');let at=0,job=0;
+async function run(i,fast){at=i;const me=++job,[,,cmd,res,code,z,e]=C[i];$$('button',bar).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));out.innerHTML='<em>$ </em>';const c=el('span');out.append(c);if(!fast&&!still)for(let k=2;k<cmd.length;k+=3){if(me!==job)return;c.textContent=cmd.slice(0,k);await wait(14)}c.textContent=cmd;if(!fast)await wait(180);if(me!==job)return;
+  out.append('\n',res,'\n');out.append(el('em',{textContent:T('退出码 ','exit code ')}),el('b',{textContent:code}),el('em',{textContent:'  '+T(z,e)}))}
+paints.push(()=>{bar.innerHTML='';C.forEach(([z,e],i)=>bar.append(el('button',{type:'button',textContent:T(z,e),onclick:ev=>{const b=ev.currentTarget;bar.scrollTo({left:b.offsetLeft-bar.offsetLeft-20,behavior:still?'auto':'smooth'});run(i)}})));run(at,true)})}
+
+/* ---- page ---- */
+const texts=$$('[data-zh]'),labelled=$$('[data-zh-label]');texts.forEach(e=>e.dataset.en=e.innerHTML);labelled.forEach(e=>e.dataset.enLabel=e.getAttribute('aria-label'));
+function lang(l,save){zh=l==='zh';document.documentElement.lang=zh?'zh-CN':'en';document.title=T('GameTrack：从早上的计划，到睡前的复习','GameTrack: from the morning plan to the last review');texts.forEach(e=>zh?e.textContent=e.dataset.zh:e.innerHTML=e.dataset.en);labelled.forEach(e=>e.setAttribute('aria-label',zh?e.dataset.zhLabel:e.dataset.enLabel));$$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));if(save)try{localStorage.gtLang=l}catch{}paints.forEach(f=>f())}
 $$('.lang button').forEach(b=>b.onclick=()=>lang(b.dataset.l,true));
-/* reveal */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);e.target.querySelectorAll('[data-n]').forEach(count)}}),{threshold:.12});
-$$('.rv').forEach(e=>io.observe(e));$$('pre span').forEach((s,i)=>s.style.setProperty('--i',i));
-function count(e){if(still)return;const n=+e.textContent,s=performance.now();(function f(){const t=clamp((performance.now()-s)/1400);e.textContent=Math.round(n*(1-Math.pow(1-t,4)));if(t<1)requestAnimationFrame(f)})()}
-/* scroll-linked */
-const duo=$('.duo'),zoom=$('.zoom'),zi=$('.zoom .ipad'),zt=$('.zoom .t'),steps=$$('.step'),shots=$$('.story .phone img'),darks=$$('.story,.zoom,.pocket,.agents');let q=false;
-function move(){q=false;const H=innerHeight;
-  if(!still){
-    const d=clamp(scrollY/(H*.75));duo.style.transform=`translateY(${mix(0,-3,d)}vh) scale(${mix(.86,1,d)})`;
-    const p=clamp(-zoom.getBoundingClientRect().top/(zoom.offsetHeight-H)/.82),e=p*p*(3-2*p);
-    zi.style.transform=`scale(${mix(innerWidth<860?2:2.35,1,e)})`;zt.style.opacity=clamp((p-.6)/.35);zt.style.transform=`translateY(${mix(26,0,clamp((p-.6)/.35))}px)`}
-  $('nav').classList.toggle('d',darks.some(e=>{const b=e.getBoundingClientRect();return b.top<=27&&b.bottom>27}));
-  const r=say.getBoundingClientRect(),k=clamp((H*.82-r.top)/(H*.42+r.height)),w=say.children;for(let i=0;i<w.length;i++)w[i].classList.toggle('on',still||i<k*w.length);
-  let a=0;const line=innerWidth<860?.86:.6;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<H*line)a=i});steps.forEach((s,i)=>s.classList.toggle('on',i===a));shots.forEach((s,i)=>s.classList.toggle('on',i===a));if(a)shots[0].style.opacity=1}
-for(const e of ['scroll','resize'])addEventListener(e,()=>{if(!q){q=true;requestAnimationFrame(move)}},{passive:true});
-/* tour */
-const tabs=$$('.tabs button'),pics=$$('.stack img'),caps=$$('.caps div');
-function show(n,focus){pics[n].loading='eager';[tabs,pics,caps].forEach(L=>L.forEach((e,i)=>e.classList.toggle('on',i===n)));tabs.forEach((b,i)=>{b.setAttribute('aria-selected',i===n);b.tabIndex=i===n?0:-1});const b=tabs[n],p=b.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:still?'auto':'smooth'});if(focus)b.focus({preventScroll:true})}
-tabs.forEach((b,i)=>{b.onclick=()=>show(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();show((i+d+tabs.length)%tabs.length,true)}}});show(0);
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){pics.forEach(p=>p.loading='eager');o.disconnect()}},{rootMargin:'600px'}).observe($('.stack'));
-/* rail */
-const rail=$('.rail'),arr=$$('.arr button'),ends=()=>{arr[0].disabled=rail.scrollLeft<8;arr[1].disabled=rail.scrollLeft>rail.scrollWidth-rail.clientWidth-8};
-arr.forEach(b=>b.onclick=()=>rail.scrollBy({left:b.dataset.d*(rail.children[1].offsetLeft-rail.children[0].offsetLeft)*2,behavior:still?'auto':'smooth'}));rail.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends();
-/* clock */
-function tick(){const d=new Date(),v=[d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,'0'));$$('.clock b').forEach((b,i)=>{if(b.textContent!==v[i]){b.textContent=v[i];b.classList.remove('f');void b.offsetWidth;b.classList.add('f')}})}tick();setInterval(tick,1000);
-/* cache: LRU over four addresses 16 KiB apart */
-const LINES=256,OFF=6,BASE=37*64,trace='ABABCABADBABACDABABA',grid=$('#sets');grid.innerHTML='<i></i>'.repeat(LINES);
-const cells=[...grid.children];window.btns=$$('.seg button');let ways=1,step=0,hits=0,lru=[],slots=[],seen=false;
-function label(){const n=LINES/ways,ix=Math.log2(n);$('#bt').textContent=26-ix;$('#bi').textContent=ix;$('#bo').textContent=OFF;$('#rate').textContent=(step?Math.round(hits/step*100):0)+'%';
-  $('#cnt').textContent=zh?`${step} 次读取后的命中率`:`hit rate after ${step} reads`}
-function choose(w){ways=w;step=hits=0;lru=[];slots=[];btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==w));const set=(BASE>>OFF)%(LINES/w);cells.forEach((c,i)=>c.className=Math.floor(i/w)===set?'set':'');if(still)while(step<40)access();label()}
-function access(){if(step>=40)return;const k=trace[step%trace.length],set=((BASE+(k.charCodeAt(0)-65)*16384)>>OFF)%(LINES/ways),hit=slots.includes(k);let way;
-  if(hit)way=slots.indexOf(k);else if(slots.length<ways){way=slots.length;slots.push(k)}else{way=slots.indexOf(lru[0]);slots[way]=k;lru.shift()}
-  lru=lru.filter(x=>x!==k);lru.push(k);step++;hits+=hit;const c=cells[set*ways+way];c.className=still?'full':hit?'hit':'miss';if(!still)setTimeout(()=>{if(c.className==='hit'||c.className==='miss')c.className='full'},260);label()}
-btns.forEach(b=>b.onclick=()=>choose(+b.dataset.w));choose(1);new IntersectionObserver(e=>seen=e[0].isIntersecting,{threshold:.3}).observe($('.sim'));if(!still)setInterval(()=>{if(seen&&!document.hidden)access()},330);
-let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.gtLang}catch{}
-lang((l||navigator.language||'en').startsWith('zh')?'zh':'en');
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.gtLang}catch{}lang((l||navigator.language||'en').startsWith('zh')?'zh':'en');
+if(!phone.matches)$$('.more').forEach(d=>d.open=true);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.08});$$('.rv').forEach(e=>io.observe(e));
+/* chapter bar follows the page */
+const links=$$('.ch a'),secs=links.map(a=>$(a.getAttribute('href'))),bar=$('.ch'),duo=$('.duo'),dark=$$('.dk');let cur=-2,q=false;
+function move(){q=false;let i=-1;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.45)i=k});$('.top').classList.toggle('d',dark.some(e=>{const b=e.getBoundingClientRect();return b.top<=26&&b.bottom>26}));if(i!==cur){cur=i;links.forEach((a,k)=>{a.classList.toggle('on',k===i);k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});if(i>=0){const a=links[i];bar.scrollTo({left:a.offsetLeft-bar.offsetLeft-(bar.clientWidth-a.offsetWidth)/2})}else bar.scrollTo({left:0})}
+  if(!still&&!phone.matches)duo.style.transform=`scale(${.9+.1*clamp(scrollY/(innerHeight*.7))})`}
+for(const e of ['scroll','resize'])addEventListener(e,()=>{if(!q){q=true;requestAnimationFrame(move)}},{passive:true});move();
 </script>
 </body></html>

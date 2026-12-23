@@ -17,7 +17,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="License: MIT" /></a>
   <a href="https://gametrack-labs.github.io/gametrack-showcase/"><img src="https://img.shields.io/badge/site-gametrack--labs.github.io-111111?style=flat-square" alt="Live Site" /></a>
   <img src="https://img.shields.io/badge/platform-iOS%2016.4%2B%20%7C%20iPadOS%20%7C%20Mac%20Catalyst-1F4FD8?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/tests-80%20unit%20%7C%208%20UI%20%7C%20101%20CLI-0B7A4B?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/tests-80%20unit%20%7C%208%20UI%20%7C%20103%20CLI-0B7A4B?style=flat-square" alt="Tests" />
 </p>
 
 <p align="center">
@@ -47,25 +47,35 @@
 
 ## 快速上手：`swift-compat-lint`（MIT，零运行时依赖）
 
-`swift-compat-lint` 从 GameTrack 内部验证体系中抽取而来，面向任意以 `iOS 16.4+` / `Mac Catalyst` 为目标平台的 Swift 项目，提供 3 条确定性静态检查规则——零运行时依赖、支持机器可读 JSON 输出与固定退出码契约。
+`swift-compat-lint` 源自 GameTrack 私有检查器中的三条规则。它只需要 Python 3.10+，因此可以在 Linux CI 和没有 Xcode 的编程 Agent 环境中运行。
 
 | 规则 | 分类 | 检查内容 |
 | :---: | --- | --- |
-| `SC001` | `ios-compat` | 检出缺少 `#available` 保护的 iOS 17+/18+ SwiftUI/Swift API |
-| `SC002` | `strict-weak-order` | 检出 `sort`/`sorted` 闭包（含尾随闭包）内破坏严格弱序的 `if abs(a - b) > ...` 比较器 |
-| `SC003` | `no-secrets-or-home-paths` | 检出硬编码开发者家目录路径与常见密钥前缀（`sk-`、`ghp_`、`AKIA...`），报错不泄露原始密钥 |
+| `SC001` | `ios-compat` | 检出 27 个 iOS 17、18、26 的 SwiftUI/Swift API 未加 `#available`、`#unavailable` 或 `@available` 保护，包括新版 `onChange(of:)` 闭包 |
+| `SC002` | `strict-weak-order` | 检出 `sort`、`sorted`、`min`、`max` 或 `<` 中的容差比较，例如 `abs(a.x - b.x) > 0.5`，这类写法会让排序前后矛盾 |
+| `SC003` | `no-secrets-or-home-paths` | 检出代码和注释中的家目录路径与常见密钥（`sk-`、GitHub、AWS、Google、Slack、私钥），报告中不会显示原值 |
 
 ```bash
-# 本地可编辑模式安装（含 pytest 开发依赖）
-pip install -e ".[dev]"
+# 安装
+pip install git+https://github.com/gametrack-labs/gametrack-showcase
 
-# 运行单元测试与 CLI 契约测试
-pytest -v
+# 扫描文件或目录
+swift-compat-lint path/to/Sources
+swift-compat-lint path/to/Sources --target 17.0 --rules SC001,SC002 --json
+```
 
-# 扫描任意 Swift 文件或目录
-# 退出码：0 = 通过，2 = 发现违规或参数错误，1 = 运行时/IO/路径错误
-swift-compat-lint path/to/Sources --json
-swift-compat-lint path/to/Sources --rules SC001,SC002
+`--target` 是你支持的最低 iOS 版本（默认 `16.4`）。`Pods`、`Carthage`、`DerivedData`、`.build` 等目录会自动跳过。
+
+| 退出码 | 含义 |
+| :---: | --- |
+| `0` | 已扫描 Swift 文件，没有发现问题 |
+| `1` | 没有扫描到任何内容：路径错误、没有 Swift 文件或读取失败 |
+| `2` | 发现问题，或参数用法错误 |
+
+如需放行某一处，在注释中写明规则：
+
+```swift
+// swift-compat-lint:disable:next SC002
 ```
 
 JSON 输出示例：
@@ -74,6 +84,7 @@ JSON 输出示例：
 {
   "ok": false,
   "count": 1,
+  "files_scanned": 12,
   "rules": ["SC001", "SC002", "SC003"],
   "findings": [
     {
@@ -81,11 +92,15 @@ JSON 输出示例：
       "category": "ios-compat",
       "file": "Model.swift",
       "line": 3,
-      "message": "@Observable requires iOS 17+; use ObservableObject or guard with #available"
+      "message": "@Observable requires iOS 17+; guard it with #available or @available"
     }
   ]
 }
 ```
+
+**局限。** 这是基于文本的快速检查，不是编译器。能用 Xcode 构建时，API 可用性仍以编译器为准；`SC001` 只覆盖表中列出的 API，表中每个版本号都用 Apple SDK 测试过。`SC002` 不会追踪到其他函数内部，`SC003` 也不能代替专门的密钥扫描工具。
+
+参与开发请看 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ---
 
@@ -116,7 +131,7 @@ flowchart LR
     subgraph Verify["确定性验证体系"]
         Unit["80 个 Swift 单测文件"]
         UISuites["8 个 UI 测试文件"]
-        CLI["101 项 CLI 测试"]
+        CLI["103 项 CLI 测试"]
         Lint["14 条静态架构规则"]
     end
 
@@ -130,7 +145,7 @@ flowchart LR
 | --- | --- | --- |
 | **Apple 原生客户端** | Swift, SwiftUI, Mac Catalyst | 兼容 `iOS 16.4+` 的跨端界面、小组件扩展、严格 `#available` 门控与双库隔离 |
 | **核心引擎** | Swift | `GTInkEngine`（手写平滑与 PDF 缩放等比不变性）、`FSRS-6` 间隔重复调度、`GTCognitiveEngine`（纵向错因诊断） |
-| **E2EE 同步协议** | Swift & Python | 字节级 `AES-256-GCM` 加密、明文 `SHA-256` 清单校验（`gametrack_manifest.json`）、HTTP `304` 增量同步 |
+| **E2EE 同步协议** | Swift & Python | 可选的 `AES-256-GCM` 加密（设置同步密码后启用）、明文 `SHA-256` 清单校验（`gametrack_manifest.json`）、HTTP `304` 增量同步 |
 | **Agent CLI（`gt-cli`）** | Python | 只读实体探索、保留 PDF/卡片锚点的事务写回、工作区隔离与结构化 JSON 错误契约 |
 
 ---
@@ -163,7 +178,7 @@ flowchart LR
 | 静态架构检查器（`lint_gametrack_invariants.py`） | **14 条规则** | 兼容门控、双库隔离、墨迹几何、备份完整性、密钥扫描 |
 | Swift 单元与不变量测试（`GameTrackTests`） | **80 个文件** | `FSRS-6` 数学、E2EE 线格式一致性、同步冲突策略、墨迹与认知档案 |
 | UI 回归测试（`GameTrackUITests`） | **8 个文件** | 跨端导航、布局与交互回归 |
-| 命令行契约测试（`tools/gt-cli/tests`） | **101 项测试** | 只读不变量、预演/原子事务、退出码与加密往返 |
+| 命令行契约测试（`tools/gt-cli/tests`） | **103 项测试** | 只读不变量、预演/原子事务、退出码与加密往返 |
 
 ```bash
 # 静态架构与兼容性检查（14 条规则）
@@ -189,12 +204,12 @@ python3 scripts/check_study_ai.py
 | 2 | `two_library_separation` | 私有 | 防止隔离双库之间出现跨库耦合 |
 | 3 | `navigation_and_tab_contract` | 私有 | 防止紧凑端与桌面端导航/标签约定破坏 |
 | 4 | `pdf_reader_paper_backdrop` | 私有 | 防止阅读器纸面背景回归 |
-| 5 | `no_secrets_or_personal_paths` | `SC003` | 防止硬编码密钥、Token 或个人家目录路径 |
+| 5 | `no_secrets_or_personal_paths` | `SC003` | 防止 Swift 源码中硬编码 API 密钥或个人家目录路径 |
 | 6 | `runtime_prompt_bundle` | 私有 | 防止运行时提示词资源缺失或漂移 |
 | 7 | `backup_component_completeness` | 私有 | 防止新增存储漏加进 E2EE 备份/恢复清单 |
 | 8 | `ink_zoom_homothety` | 私有 | 防止 PDF 缩放时墨迹笔触比例失真 |
 | 9 | `pdf_document_picker_contract` | 私有 | 防止 PDF 导入选择器契约回归 |
-| 10 | `strict_weak_order_sorters` | `SC002` | 防止比较器违反严格弱序导致 `sort` 崩溃或不稳定 |
+| 10 | `strict_weak_order_sorters` | `SC002` | 防止排序比较器使用容差比较，导致排序前后矛盾 |
 | 11 | `shared_notebook_chrome` | 私有 | 防止共享笔记本工具栏外观与行为分叉 |
 | 12 | `study_material_source` | 私有 | 防止学习材料来源缺失或无效引用 |
 | 13 | `planning_board_placement` | 私有 | 防止规划白板坐标/槽位落位异常 |
@@ -209,10 +224,11 @@ gametrack-showcase/
 ├── swift_compat_lint/           # MIT 零依赖 Swift 静态检查器
 │   ├── __init__.py
 │   ├── cli.py                   # 确定性 CLI 与 JSON 错误契约
+│   ├── source.py                # 识别 Swift 的注释、字符串、代码块与可用性
 │   └── rules.py                 # SC001 / SC002 / SC003 规则实现
-├── tests/
-│   └── test_swift_compat_lint.py
-├── .github/workflows/ci.yml     # Python 3.11 & 3.12 自动测试与冒烟 CI
+├── tests/                       # 含用 Apple SDK 核对 API 版本的测试
+├── .github/workflows/ci.yml     # Python 3.10、3.12、3.14 与 macOS SDK 检查
+├── CONTRIBUTING.md
 ├── assets/                      # 示例数据截图与 App 图标
 ├── index.html                   # 中英双语交互展示官网
 ├── pyproject.toml
